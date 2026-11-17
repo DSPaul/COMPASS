@@ -8,6 +8,7 @@ using COMPASS.Infra.DependencyInjection;
 using COMPASS.Common.Domain;
 using COMPASS.Infra.Avalonia.Validation;
 using COMPASS.Common.Features.Tabs;
+using COMPASS.Infra.Avalonia.Files;
 
 namespace COMPASS.Common.Features.Tools;
 
@@ -15,11 +16,13 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
 {
     private readonly CodexOperations _codexOperations;
     private readonly TabsViewModel _tabsViewModel;
+    private readonly IFilesService _filesService;
 
-    public BrokenFileRefsToolViewModel(CodexOperations codexOperations, CollectionManager collectionManager, TabsViewModel tabsViewModel)
+    public BrokenFileRefsToolViewModel(CodexOperations codexOperations, CollectionManager collectionManager, TabsViewModel tabsViewModel, IFilesService filesService)
     {
         _codexOperations = codexOperations;
         _tabsViewModel = tabsViewModel;
+        _filesService = filesService;
         SelectedCollectionVm = collectionManager.CollectionVms.SingleOrDefault(vm => vm.Identifier == tabsViewModel.ActiveTab?.CollectionVM.Identifier);
     }
 
@@ -51,11 +54,72 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
     public int BrokenCodicesAmount => BrokenCodices.Count();
     public string BrokenCodicesMessage => $"Broken references detected: {BrokenCodicesAmount}.";
 
+    // The old folder may no longer exist, so select its saved path rather than
+    // asking a file picker to open it. Include ancestors for whole-library moves.
+    public IEnumerable<string> BrokenFolderPaths
+    {
+        get
+        {
+            HashSet<string> folderPaths = new(StringComparer.Ordinal);
+            foreach (Codex codex in BrokenCodices)
+            {
+                string? folderPath = Path.GetDirectoryName(codex.Sources.Path);
+                while (!string.IsNullOrEmpty(folderPath))
+                {
+                    folderPaths.Add(folderPath);
+                    folderPath = Path.GetDirectoryName(folderPath);
+                }
+            }
+
+            return folderPaths.OrderBy(folderPath => folderPath, StringComparer.Ordinal);
+        }
+    }
+
+    private string? _oldFolderPath;
+    public string? OldFolderPath
+    {
+        get => _oldFolderPath;
+        set => SetProperty(ref _oldFolderPath, value);
+    }
+
+    private string? _newFolderPath;
+    public string? NewFolderPath
+    {
+        get => _newFolderPath;
+        set => SetProperty(ref _newFolderPath, value);
+    }
+
+    public AsyncRelayCommand PickNewFolderCommand => field ??= new(PickNewFolder);
+
+    private async Task PickNewFolder()
+    {
+        var selectedFolders = await _filesService.OpenFoldersAsync(new()
+        {
+            Title = "Select the new folder",
+            AllowMultiple = false
+        });
+        try
+        {
+            if (selectedFolders.Count > 0)
+            {
+                NewFolderPath = selectedFolders[0].Path.LocalPath;
+            }
+        }
+        finally
+        {
+            foreach (var selectedFolder in selectedFolders)
+            {
+                selectedFolder.Dispose();
+            }
+        }
+    }
+
     private void BrokenCodicesChanged()
     {
         OnPropertyChanged(nameof(BrokenCodices));
         OnPropertyChanged(nameof(BrokenCodicesAmount));
         OnPropertyChanged(nameof(BrokenCodicesMessage));
+        OnPropertyChanged(nameof(BrokenFolderPaths));
     }
 
     private RelayCommand? _showBrokenCodicesCommand;
@@ -161,7 +225,7 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
 }
 
 [Factory]
-public class BrokenFileRefsToolViewModelFactory(CodexOperations codexOperations, CollectionManager collectionManager, TabsViewModel tabsViewModel)
+public class BrokenFileRefsToolViewModelFactory(CodexOperations codexOperations, CollectionManager collectionManager, TabsViewModel tabsViewModel, IFilesService filesService)
 {
-    public BrokenFileRefsToolViewModel Create() => new(codexOperations, collectionManager, tabsViewModel);
+    public BrokenFileRefsToolViewModel Create() => new(codexOperations, collectionManager, tabsViewModel, filesService);
 }
