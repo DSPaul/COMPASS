@@ -5,6 +5,7 @@
              xmlns:vm="using:COMPASS.Common.Features.Tools"
              xmlns:controls="using:COMPASS.Infra.Avalonia.Controls"
              xmlns:converters="using:COMPASS.Infra.Avalonia.Converters"
+             xmlns:application="using:COMPASS.Infra.Application"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="COMPASS.Common.Features.Tools.BrokenFileRefsToolView"
              x:DataType="vm:BrokenFileRefsToolViewModel">
@@ -35,11 +36,25 @@
             </controls:Explainer>
         </StackPanel>
                     
-        <Grid ColumnDefinitions="*,auto,*,auto" ColumnSpacing="5">
-            <TextBox x:Name="OldPathTextBox" PlaceholderText="old\folder\path\" Grid.Column="0" />
+        <Grid ColumnDefinitions="*,auto,*,auto,auto" ColumnSpacing="5">
+            <TextBox x:Name="OldPathTextBox" PlaceholderText="old\folder\path\" Grid.Column="0"
+                     Text="{Binding OldFolderPath, Mode=TwoWay}"
+                     IsReadOnly="{x:Static application:SandboxEnvironment.IsSandboxed}"
+                     IsVisible="{x:Static application:SandboxEnvironment.AllowsDirectPathEntry}" />
+            <ComboBox Grid.Column="0" HorizontalAlignment="Stretch"
+                      PlaceholderText="Select the old folder"
+                      ItemsSource="{Binding BrokenFolderPaths}"
+                      SelectedItem="{Binding OldFolderPath, Mode=TwoWay}"
+                      IsVisible="{x:Static application:SandboxEnvironment.IsSandboxed}"
+                      ToolTip.Tip="Choose a saved folder path from the broken references; the folder does not need to exist." />
             <TextBlock Text="To" Grid.Column="1" />
-            <TextBox x:Name="NewPathTextBox" PlaceholderText="new\folder\path\" Grid.Column="2" />
-            <controls:IconButton Content="Update" Grid.Column="3"
+            <TextBox x:Name="NewPathTextBox" PlaceholderText="new\folder\path\" Grid.Column="2"
+                     Text="{Binding NewFolderPath, Mode=TwoWay}"
+                     IsReadOnly="{x:Static application:SandboxEnvironment.IsSandboxed}" />
+            <controls:IconButton Icon="FolderOpen" Grid.Column="3"
+                                 Command="{Binding PickNewFolderCommand}"
+                                 ToolTip.Tip="Select the new folder..." />
+            <controls:IconButton Content="Update" Grid.Column="4"
                                  Command="{Binding RenameFolderRefCommand}"
                                  IsDefault="{Binding #NewPathTextBox.IsFocused}">
                 <Button.CommandParameter>
@@ -47,8 +62,8 @@
                         <MultiBinding.Converter>
                             <converters:MultiParamConverter />
                         </MultiBinding.Converter>
-                        <Binding Path="Text" ElementName="OldPathTextBox" />
-                        <Binding Path="Text" ElementName="NewPathTextBox" />
+                        <Binding Path="OldFolderPath" />
+                        <Binding Path="NewFolderPath" />
                     </MultiBinding>
                 </Button.CommandParameter>
             </controls:IconButton>

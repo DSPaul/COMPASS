@@ -8,6 +8,7 @@
              xmlns:converters="using:COMPASS.Infra.Avalonia.Converters"
              xmlns:gif="using:Avalonia.Labs.Gif"
              xmlns:tags="using:COMPASS.Common.Features.Tags"
+             xmlns:application="using:COMPASS.Infra.Application"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="500"
              x:Class="COMPASS.Common.Features.Codices.CodexEditView"
              x:DataType="vm:CodexEditViewModel"
@@ -282,6 +283,7 @@
                     <TextBlock Grid.Row="0" Grid.Column="0"
                                Text="Path:" />
                     <TextBox Grid.Row="0" Grid.Column="1"
+                             IsReadOnly="{x:Static application:SandboxEnvironment.IsSandboxed}"
                              Text="{Binding WorkingCopy.Sources.Path, Mode=TwoWay}"
                              TextWrapping="Wrap" Padding="3" Margin="10" />
                     <controls:IconButton Grid.Row="0" Grid.Column="2"

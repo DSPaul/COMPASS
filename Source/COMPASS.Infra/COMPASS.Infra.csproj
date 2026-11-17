@@ -1,5 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
+      <InternalsVisibleTo Include="COMPASS.UnitTests" />
+    </ItemGroup>
+    <ItemGroup>
       <PackageReference Include="Autofac" Version="9.3.4" />
       <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="11.0.2" />
       <PackageReference Include="CommandLineParser" Version="2.9.1" />

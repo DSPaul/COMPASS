@@ -5,6 +5,7 @@
              xmlns:controls="using:COMPASS.Infra.Avalonia.Controls"
              xmlns:vm="using:COMPASS.Common.Features.Settings"
              xmlns:domain="using:COMPASS.Common.Domain"
+             xmlns:application="using:COMPASS.Infra.Application"
              xmlns:enums="using:COMPASS.Common.Features.Metadata"
 
              xmlns:tools="using:COMPASS.Common.Features.Tools"
@@ -258,9 +259,12 @@
                                     </ScrollViewer>
                                     <Grid Margin="10" ColumnDefinitions="*,auto,auto,*" ColumnSpacing="10">
                                         <TextBox x:Name="NewAutoImportFolderTextBox" PlaceholderText="Path/to/folder/to/add"
+                                                 IsReadOnly="{x:Static application:SandboxEnvironment.IsSandboxed}"
+                                                 IsVisible="{x:Static application:SandboxEnvironment.AllowsDirectPathEntry}"
                                                  Margin="0" BorderThickness="1" Padding="10 0"
                                                  VerticalAlignment="Center" VerticalContentAlignment="Center" />
                                         <controls:IconButton Icon="Plus" Grid.Column="1" Padding="0"
+                                                             IsVisible="{x:Static application:SandboxEnvironment.AllowsDirectPathEntry}"
                                                              VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                                                              Width="32" HorizontalContentAlignment="Center"
                                                              Background="{StaticResource AccentColorMuted}"
@@ -268,7 +272,8 @@
                                                              Command="{Binding AddAutoImportDirectoryCommand}"
                                                              ToolTip.Tip="Add Folder"
                                                              CommandParameter="{Binding #NewAutoImportFolderTextBox.Text}" />
-                                        <TextBlock Text="OR" Grid.Column="2" VerticalAlignment="Center" Margin="5 0" />
+                                        <TextBlock Text="OR" Grid.Column="2" VerticalAlignment="Center" Margin="5 0"
+                                                   IsVisible="{x:Static application:SandboxEnvironment.AllowsDirectPathEntry}" />
                                         <controls:IconButton Content="Select a Folder..."
                                                              ToolTip.Tip="Select Folder To Add" Grid.Column="3"
                                                              Padding="3,0" Icon="FolderPlus"
