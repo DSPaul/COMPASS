@@ -67,14 +67,15 @@ graph TD;
 
 ## 2. Core Domain Models
 
-**Key files:** `Source/COMPASS.Common/Features/Codices/`, `Features/CodexCollections/`, `Features/Tags/` (VMs, operations and views per feature; the models `Codex`, `Tag`, `CodexCollection`, `CollectionInfo`, `Folder` and `SourceSet` live in `Domain/`)
+**Key files:** `Source/COMPASS.Common/Features/Codices/`, `Features/CodexCollections/`, `Features/Tags/` (VMs, operations and views per feature; the models `Codex`, `Tag`, `CodexCollection`, `CollectionInfo`, `Folder` and `SourceSet` (with its `FileSnapshot`) live in `Domain/`)
 
 | Model | Description |
 |---|---|
 | `Codex` | A single item in the collection (book, PDF, URL, etc.). Holds all metadata (title, authors, publisher, release date, rating, tags, sources) plus paths to its cover art and thumbnail. Identified within a collection by an `int Id` and globally by a `Guid GlobalId`. |
 | `CodexCollection` | A named, self-contained library. Owns `Tag`s and `Codex`'s and a `CollectionInfo` object for per-collection settings. |
 | `CollectionInfo` | Per-collection configuration: folders to auto-import, banished file paths, and per-filetype import preferences. |
-| `SourceSet` | Attached to a `Codex`; records every source the item can be found at (local file path, URL, ISBN, etc.). |
+| `SourceSet` | Attached to a `Codex`; records every source the item can be found at (local file as a `FileSnapshot`, URL, ISBN, etc.). |
+| `FileSnapshot` | A local file reference with an `AccessPath` (used for file access) and a `RealPath` (the host path, used for matching and display). They only differ in a sandbox; see [Storage & Persistence](#11-storage--persistence). |
 | `Tag` | Hierarchical label with a name, optional color (inherits from parent when unset), and a tree of child `Tag` objects. |
 | `Folder` | Represents a file-system folder that can be linked to auto-import and to tags. Recursively exposes sub-folders. |
 
@@ -237,6 +238,16 @@ Closed tabs are pushed onto a `Stack<TabState>`, allowing re-open ("undo close t
 | `XmlService` (`Infra/Xml`) | Thin wrapper around `System.Xml.Serialization` used by the XML repository. |
 | `IIOService` (`Infra/IO`) / `IOServiceBase` (`Infra.Avalonia/Files`) | File copy/move/delete operations. Platform subclasses `IOService` live in `COMPASS.Windows/Services` and `COMPASS.Linux/Services`. |
 | `IFilesService` / `FilesService` (`Infra.Avalonia/Files`) | Open/save file & folder pickers. |
+| `IPathResolver` (`Infra/IO`) / `PathResolver`, `DocumentPortalPathResolver` (Linux) | Turns an access path into the real path on the host. The default returns the path unchanged; the Linux implementation reads the Documents portal's `user.document-portal.host-path` extended attribute for `/run/user/<uid>/doc/...` paths and falls back to the access path when that fails. |
+
+### File references in a sandbox
+
+Inside a Flatpak, files the user picks through a portal are exposed under a proxy path (`/run/user/<uid>/doc/<id>/...`) that says nothing about where the file really lives. A codex's file is therefore stored as a `FileSnapshot` (`SourceSet.File`, `null` when the codex has no file) holding two paths, resolved once by `IPathResolver` when the snapshot is created (import, picking a file, loading a collection):
+
+- `AccessPath`: the path to read, open, copy or check existence with. This is what gets persisted.
+- `RealPath`: the host path, used wherever the *meaning* of the path matters: tag-folder linking, banishment, display, export folder structure and repairing broken references. It grants no access and must never be opened.
+
+Outside a sandbox both are equal. `SourceSet.HasOfflineSource()` is annotated with `[MemberNotNullWhen(true, nameof(File))]`, so after checking it `File` can be used without null checks.
 
 The `StorageStrategy` enum (`Features/Persistence/StorageStrategies.cs`) (`Xml` or `Memory`) determines which `ICodexCollectionRepository` implementation is used when constructing a `CodexCollectionVM`.
 

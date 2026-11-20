@@ -10,6 +10,7 @@ namespace COMPASS.Linux.DependencyInjection
     {
         protected override void Load(ContainerBuilder builder)
         {
+            builder.RegisterType<DocumentPortalPathResolver>().As<IPathResolver>().SingleInstance();
             builder.RegisterType<IOService>().As<IIOService>();
             builder.RegisterType<UIService>().As<IUIService>();
             builder.RegisterType<UpdateService>().As<IUpdateService>();

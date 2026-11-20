@@ -148,7 +148,7 @@
                                           IsVisible="{Binding !PathExits}"
                                           Content="This file could not be found"
                                           Margin="5 0"/>
-                      <TextBlock Text="{Binding Codex.Sources.FileName}"/>
+                      <TextBlock Text="{Binding Codex.Sources.File.Name}"/>
                     </DockPanel>
                   </DataTemplate>
                 </DataGridTemplateColumn>

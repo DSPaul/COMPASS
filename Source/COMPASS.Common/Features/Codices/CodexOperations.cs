@@ -78,11 +78,11 @@ namespace COMPASS.Common.Features.Codices
             if (toOpen is null) return false;
             if (!toOpen.Sources.HasOfflineSource()) return false;
 
-            if (ProcessLauncher.TryOpenWithShell(toOpen.Sources.Path, logger))
+            if (ProcessLauncher.TryOpenWithShell(toOpen.Sources.File.AccessPath, logger))
             {
                 toOpen.LastOpened = DateTime.Now;
                 toOpen.OpenedCount++;
-                logger.Info($"Opened {toOpen.Sources.Path}");
+                logger.Info($"Opened {toOpen.Sources.File.RealPath}");
                 return true;
             }
 
@@ -253,7 +253,7 @@ namespace COMPASS.Common.Features.Codices
         //Show in Explorer
         public void ShowInExplorer(Codex? toShow)
         {
-            string? filePath = toShow?.Sources.Path;
+            string? filePath = toShow?.Sources.File?.RealPath;
 
             if (string.IsNullOrEmpty(filePath)) return;
 

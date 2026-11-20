@@ -258,7 +258,7 @@ public class FilterServiceTests
         return codexCollectionVMFactory.Create(collection, new CodexCollectionMemRepository());    }
 
     private static void AddCodex(CodexCollection collection, string title, Tag[] tags,
-        string publisher = "", int rating = 0, string path = "", bool favorite = false, string[]? authors = null)
+        string publisher = "", int rating = 0, string? path = null, bool favorite = false, string[]? authors = null)
     {
         Codex codex = new(collection)
         {
@@ -267,7 +267,7 @@ public class FilterServiceTests
             Publisher = publisher,
             Rating = rating,
             Favorite = favorite,
-            Sources = new SourceSet { Path = path },
+            Sources = new SourceSet { File = path is null ? null : new FileSnapshot(path) },
             Authors = authors is null ? new() : new(authors),
             Tags = new RangeObservableCollection<Tag>(tags)
         };

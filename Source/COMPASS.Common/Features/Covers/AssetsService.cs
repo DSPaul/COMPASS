@@ -17,7 +17,7 @@ namespace COMPASS.Common.Features.Covers
             bool isBook =
                 !string.IsNullOrEmpty(codex.Sources.ISBN) ||
                 codex.PhysicallyOwned ||
-                FileFormatUtils.IsPDFFile(codex.Sources.FileName);
+                FileFormatUtils.IsPDFFile(codex.Sources.File?.Name);
 
             if(isBook)
             {

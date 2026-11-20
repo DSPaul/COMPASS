@@ -125,7 +125,7 @@ namespace COMPASS.Common.Features.ImportExport
         {
             private CollectionContentSelectorViewModel _vm;
 
-            public SelectableCodex(Codex codex, CollectionContentSelectorViewModel vm) : base(codex.Sources.Path)
+            public SelectableCodex(Codex codex, CollectionContentSelectorViewModel vm) : base(codex.Sources.File?.RealPath ?? "")
             {
                 Codex = codex;
                 _vm = vm;

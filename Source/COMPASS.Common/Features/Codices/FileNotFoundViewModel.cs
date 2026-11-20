@@ -7,6 +7,7 @@ using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Common.Domain;
 using COMPASS.Infra.Avalonia.Validation;
+using Avalonia.Platform.Storage;
 
 namespace COMPASS.Common.Features.Codices
 {
@@ -43,30 +44,41 @@ namespace COMPASS.Common.Features.Codices
             if (files.Any())
             {
                 using var file = files.Single();
-                
+
                 //find the replaced part of the path
-                string oldPath = Codex.Sources.Path;
-                string newPath = file.Path.LocalPath;
-                var (toReplace, replacement) = PathUtils.GetDifferingRoot(oldPath, newPath);
+                string? oldPath = Codex.Sources.File?.RealPath;
+                string? newPath = file.TryGetLocalPath();
+
+                if (newPath is null)
+                {
+                    _logger.Warn($"Failed to get local path for file {file.Name}");
+                    return;
+                }
 
                 //fix the path of this codex
-                Codex.Sources.Path = newPath;
+                Codex.Sources.File = new FileSnapshot(newPath);
                 int fixedRefs = 1;
 
                 //try to fix the path of all codices in this collection
                 var codicesWithBrokenPaths = Codex.Collection.AllCodices
-                    .Where(c => c.Sources.HasOfflineSource() && !File.Exists(c.Sources.Path))
+                    .Where(c => c.Sources.HasOfflineSource() && !File.Exists(c.Sources.File.AccessPath))
                     .ToList();
-                
-                foreach (var c in codicesWithBrokenPaths)
+
+                //only do this if the codex we just fixed was using the real path aka we have direct access to the file system
+                if (oldPath != null && Codex.Sources.File.AccessPath == Codex.Sources.File.RealPath)
                 {
-                    if (PathUtils.IsPathInsideDirectory(c.Sources.Path, toReplace))
+                    var (toReplace, replacement) = PathUtils.GetDifferingRoot(oldPath, newPath);
+
+                    foreach (var c in codicesWithBrokenPaths)
                     {
-                        string possiblePath = Path.Combine(replacement, c.Sources.Path[toReplace.Length..]);
-                        if (File.Exists(possiblePath))
+                        if (c.Sources.File is { } brokenFile && PathUtils.IsPathInsideDirectory(brokenFile.AccessPath, toReplace))
                         {
-                            c.Sources.Path = possiblePath;
-                            fixedRefs++;
+                            string possiblePath = Path.Combine(replacement, brokenFile.AccessPath[toReplace.Length..]);
+                            if (File.Exists(possiblePath))
+                            {
+                                c.Sources.File = new FileSnapshot(possiblePath);
+                                fixedRefs++;
+                            }
                         }
                     }
                 }
@@ -74,7 +86,7 @@ namespace COMPASS.Common.Features.Codices
                 string message = $"Fixed {fixedRefs} broken references based on recent manual fix, {codicesWithBrokenPaths.Count - fixedRefs + 1} remaining.";
                 _logger.Info(message);
                 _logger.Debug(message);
-                
+
                 Codex.Collection.SaveCodices();
                 bool opened = await _codexOperations.OpenCodexLocally(Codex);
                 MarkAsResolved(opened);
@@ -85,7 +97,7 @@ namespace COMPASS.Common.Features.Codices
         public RelayCommand RemovePathCommand => _removePathCommand ??= new(RemovePath);
         private void RemovePath()
         {
-            Codex.Sources.Path = "";
+            Codex.Sources.File = null;
             MarkAsResolved(false);
         }
 

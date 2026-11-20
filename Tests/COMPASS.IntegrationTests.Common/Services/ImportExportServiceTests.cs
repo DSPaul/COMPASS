@@ -212,13 +212,13 @@ namespace COMPASS.IntegrationTests.Common.Services
             {
                 Id = 1,
                 Title = "A",
-                Sources = new SourceSet { Path = fileA }
+                Sources = new SourceSet { File = new FileSnapshot(fileA) }
             });
             testCollection.AllCodices.Add(new Codex(testCollection)
             {
                 Id = 2,
                 Title = "B",
-                Sources = new SourceSet { Path = fileB }
+                Sources = new SourceSet { File = new FileSnapshot(fileB) }
             });
 
             string satchelPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString() + Constants.SatchelExtension);
@@ -241,10 +241,12 @@ namespace COMPASS.IntegrationTests.Common.Services
                 //satchel can be imported on a different platform than it was exported from
                 foreach (Codex codex in deserialized!.AllCodices)
                 {
-                    Assert.That(Path.IsPathFullyQualified(codex.Sources.Path), Is.False,
-                        $"Satchel stored an absolute path: {codex.Sources.Path}");
-                    Assert.That(codex.Sources.Path.Contains('\\'), Is.False,
-                        $"Satchel stored a non-portable path: {codex.Sources.Path}");
+                    Assert.That(codex.Sources.HasOfflineSource(), Is.True, $"Satchel lost the file reference of {codex.Title}");
+                    string storedPath = codex.Sources.File!.AccessPath;
+                    Assert.That(Path.IsPathFullyQualified(storedPath), Is.False,
+                        $"Satchel stored an absolute path: {storedPath}");
+                    Assert.That(storedPath.Contains('\\'), Is.False,
+                        $"Satchel stored a non-portable path: {storedPath}");
                 }
 
                 var deserializedCollectionVm = _container.Resolve<CodexCollectionVMFactory>().Create(deserialized, StorageStrategy.Xml);
@@ -259,23 +261,28 @@ namespace COMPASS.IntegrationTests.Common.Services
 
                 var importedCodices = importedCollection.Collection.AllCodices.OrderBy(codex => codex.Id).ToList();
                 string expectedFilesDir = Path.Combine("Collections", "Imported_UserFiles", Constants.DIR_FILES);
+                string importedPathA = importedCodices[0].Sources.File?.AccessPath ?? "";
+                string importedPathB = importedCodices[1].Sources.File?.AccessPath ?? "";
 
                 Assert.Multiple(() =>
                 {
-                    Assert.That(Path.GetFileName(importedCodices[0].Sources.Path), Is.EqualTo("a.pdf"));
-                    Assert.That(Path.GetFileName(importedCodices[1].Sources.Path), Is.EqualTo("b.pdf"));
+                    Assert.That(Path.GetFileName(importedPathA), Is.EqualTo("a.pdf"));
+                    Assert.That(Path.GetFileName(importedPathB), Is.EqualTo("b.pdf"));
 
                     //The files must have been moved into the imported collection's user files folder
-                    Assert.That(importedCodices[0].Sources.Path, Does.Contain(expectedFilesDir));
-                    Assert.That(importedCodices[1].Sources.Path, Does.Contain(expectedFilesDir));
+                    Assert.That(importedPathA, Does.Contain(expectedFilesDir));
+                    Assert.That(importedPathB, Does.Contain(expectedFilesDir));
+
+                    //Outside a sandbox the real path equals the access path
+                    Assert.That(importedCodices[0].Sources.File?.RealPath, Is.EqualTo(importedPathA));
 
                     //...and actually exist there with the original content
-                    Assert.That(File.Exists(importedCodices[0].Sources.Path), Is.True,
-                        $"Imported file is missing at {importedCodices[0].Sources.Path}");
-                    Assert.That(File.Exists(importedCodices[1].Sources.Path), Is.True,
-                        $"Imported file is missing at {importedCodices[1].Sources.Path}");
-                    Assert.That(File.ReadAllText(importedCodices[0].Sources.Path), Is.EqualTo("content-a"));
-                    Assert.That(File.ReadAllText(importedCodices[1].Sources.Path), Is.EqualTo("content-b"));
+                    Assert.That(File.Exists(importedPathA), Is.True,
+                        $"Imported file is missing at {importedPathA}");
+                    Assert.That(File.Exists(importedPathB), Is.True,
+                        $"Imported file is missing at {importedPathB}");
+                    Assert.That(File.ReadAllText(importedPathA), Is.EqualTo("content-a"));
+                    Assert.That(File.ReadAllText(importedPathB), Is.EqualTo("content-b"));
                 });
             }
             finally

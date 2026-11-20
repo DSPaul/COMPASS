@@ -108,7 +108,7 @@ namespace COMPASS.Common.Features.ImportExport
                     ImportError = $"'{InputURL}' was malformatted";
                     return;
                 }
-                sourceSet.Path = fileUri.LocalPath;
+                sourceSet.File = new FileSnapshot(fileUri.LocalPath);
             }
             else
             {

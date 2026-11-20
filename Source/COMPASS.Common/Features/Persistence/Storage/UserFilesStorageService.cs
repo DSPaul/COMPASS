@@ -52,7 +52,7 @@ public class UserFilesStorageService(
     public void MoveCodexDataToCollection(Codex codex, CodexCollection targetCollection, CodexCollection? sourceCollection = null, bool copy = false)
     {
         //if no prev User files dir is given, we just use the current folder 
-        if (string.IsNullOrEmpty(codex.Sources.Path))
+        if (string.IsNullOrEmpty(codex.Sources.File?.AccessPath))
         {
             return;
         }
@@ -62,10 +62,10 @@ public class UserFilesStorageService(
         string? oldPath;
         string newPath;
 
-        if (!Path.IsPathFullyQualified(codex.Sources.Path)) //relative path
+        if (!Path.IsPathFullyQualified(codex.Sources.File.AccessPath)) //relative path
         {
             //relative paths are stored with portable separators, so convert to this platform's
-            string relativePath = PathUtils.FromPortablePath(codex.Sources.Path);
+            string relativePath = PathUtils.FromPortablePath(codex.Sources.File.AccessPath);
             newPath = Path.Combine(UserFilesDirectory(targetCollection), relativePath); // keep relative structure
             if(sourceCollection == null)
             {
@@ -80,17 +80,17 @@ public class UserFilesStorageService(
         }
         else //absolute path
         {
-            oldPath = codex.Sources.Path;
+            oldPath = codex.Sources.File.AccessPath;
 
             //if no previous collection given, put it top level in user files directory
             if (sourceCollection == null)
             {
-                newPath = Path.Combine(UserFilesDirectory(targetCollection), Path.GetFileName(codex.Sources.Path));
+                newPath = Path.Combine(UserFilesDirectory(targetCollection), codex.Sources.File.Name);
             }
             //if existing user files dir is given, replace it with new dir
-            else if (codex.Sources.Path.StartsWith(UserFilesDirectory(sourceCollection)))
+            else if (codex.Sources.File.AccessPath.StartsWith(UserFilesDirectory(sourceCollection)))
             {
-                newPath = codex.Sources.Path.Replace(UserFilesDirectory(sourceCollection), UserFilesDirectory(targetCollection));
+                newPath = codex.Sources.File.AccessPath.Replace(UserFilesDirectory(sourceCollection), UserFilesDirectory(targetCollection));
             }
             //if the file wasn't in the previous user files, doesn't nee to be copied over
             else
@@ -100,7 +100,7 @@ public class UserFilesStorageService(
         }
 
 
-        if (newPath == codex.Sources.Path || oldPath == null)
+        if (newPath == codex.Sources.File.AccessPath || oldPath == null)
         {
             return;
         }
@@ -124,7 +124,7 @@ public class UserFilesStorageService(
             {
                 File.Move(oldPath, newPath, true);
             }
-            codex.Sources.Path = newPath;
+            codex.Sources.File = new FileSnapshot(newPath);
         }
         catch (Exception ex)
         {

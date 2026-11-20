@@ -9,6 +9,6 @@ namespace COMPASS.Common.Features.Filtering.Filters
         }
 
         public override bool Apply(Codex codex) =>
-            codex.Sources.HasOfflineSource() && !Path.Exists(codex.Sources.Path);
+            codex.Sources.HasOfflineSource() && !Path.Exists(codex.Sources.File.AccessPath);
     }
 }

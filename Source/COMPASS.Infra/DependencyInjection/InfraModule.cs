@@ -1,5 +1,6 @@
 ﻿using Autofac;
 using COMPASS.Infra.Image;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Infra.Progress;
 using COMPASS.Infra.Updates;
@@ -11,6 +12,8 @@ namespace COMPASS.Infra.DependencyInjection
     {
         protected override void Load(ContainerBuilder builder)
         {
+            builder.RegisterType<PathResolver>().As<IPathResolver>().SingleInstance();
+
             //Logging
             builder.RegisterDecorator<ScopedForwardingLogger, ILogger>();
 

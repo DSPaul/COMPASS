@@ -72,9 +72,9 @@ namespace COMPASS.Common.Domain
 
         public void BanishCodices(IList<Codex> toBanish)
         {
-            IEnumerable<string> toBanishPaths = toBanish.Select(codex => codex.Sources.Path);
+            IEnumerable<string> toBanishPaths = toBanish.Select(codex => codex.Sources.File?.RealPath).RemoveNulls();
             IEnumerable<string> toBanishURLs = toBanish.Select(codex => codex.Sources.SourceURL);
-            IEnumerable<string> toBanishStrings = toBanishPaths
+            HashSet<string> toBanishStrings = toBanishPaths
                 .Concat(toBanishURLs)
                 .Where(s => !string.IsNullOrWhiteSpace(s))
                 .ToHashSet();

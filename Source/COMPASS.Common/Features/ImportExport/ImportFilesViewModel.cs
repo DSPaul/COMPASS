@@ -24,6 +24,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
 
     private readonly ILogger _logger;
     private readonly IIOService _ioService;
+    private readonly IPathResolver _pathResolver;
     private readonly INotificationService _notificationService;
     private readonly ImportFolderViewModelFactory _importFolderDialogFactory;
     private readonly FolderFactory _folderFactory;
@@ -49,10 +50,12 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         CollectionManager collectionManager,
         IActiveTabContext activeTabContext,
         ProgressTrackingManager progressTrackingManager,
+        IPathResolver pathResolver,
         string targetCollectionId, bool autoImport)
     {
         _logger = logger;
         _ioService = ioService;
+        _pathResolver = pathResolver;
         _notificationService = notificationService;
         _importFolderDialogFactory = importFolderDialogFactory;
         _folderFactory = folderFactory;
@@ -238,7 +241,8 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
 
         //3. Filter out doubles and banished paths
         tracker.Report(ProgressReports.Status($"Checking {toImport.Count:N0} files..."));
-        return toImport.Distinct().Where(path => !PathUtils.MatchesAnyGlob(path, _TargetCollection.Info.BanishedPaths)).ToList();
+        return toImport.DistinctBy(_pathResolver.GetRealPath)
+            .Where(path => !PathUtils.MatchesAnyGlob(_pathResolver.GetRealPath(path), _TargetCollection.Info.BanishedPaths)).ToList();
     }
 
     /// <summary>
@@ -280,7 +284,8 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         CodexOperations codexOperations,
         Lazy<CollectionManager> collectionManager,
         IActiveTabContext activeTabContext,
-        ProgressTrackingManager progressTrackingManager)
+        ProgressTrackingManager progressTrackingManager,
+        IPathResolver pathResolver)
     {
         public ImportFilesViewModel Create(bool autoImport)
         {
@@ -298,6 +303,6 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
                 logger, ioService, notificationService, 
                 importFolderDialogFactory, folderFactory,
                 codexCollectionOperations, codexOperations, collectionManager.Value, activeTabContext,
-                progressTrackingManager, targetCollectionId, autoImport);
+                progressTrackingManager, pathResolver, targetCollectionId, autoImport);
         }
     }

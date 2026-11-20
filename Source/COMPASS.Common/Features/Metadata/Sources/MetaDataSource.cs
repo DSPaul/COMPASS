@@ -48,7 +48,7 @@ namespace COMPASS.Common.Features.Metadata.Sources
                     globs.AddRange($"**/{tag.Name}/**");
                 }
 
-                if (PathUtils.MatchesAnyGlob(sources.Path, globs))
+                if (sources.HasOfflineSource() && PathUtils.MatchesAnyGlob(sources.File?.RealPath, globs))
                 {
                     matchingTags.Add(tag);
                 }

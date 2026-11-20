@@ -20,19 +20,25 @@ namespace COMPASS.Common.Features.Metadata.Sources
         { }
 
         public override MetadataSourceType Type => MetadataSourceType.PDF;
-        public override bool IsValidSource(SourceSet sources) => FileFormatUtils.IsPDFFile(sources.Path);
+        public override bool IsValidSource(SourceSet sources) => FileFormatUtils.IsPDFFile(sources.File?.AccessPath);
 
         public override async Task<SourceMetadata> GetMetadata(SourceSet sources, IList<Tag> availableTags, CancellationToken cancellationToken = default)
         {
             Debug.Assert(IsValidSource(sources), "Codex without pdf found in pdf source");
 
             SourceMetadata metaData = new();
+            
+            if(sources.File == null)
+            {
+                return metaData;
+            }
+
             try
             {
                 await Task.Run(() =>
                 {
                     //using filestream is way more perfomant than calling PdfDocument.Open() directly with the path which would read the entire pdf immediatly
-                    using var fileStream = new FileStream(sources.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    using var fileStream = new FileStream(sources.File.AccessPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                     using PdfDocument pdfDoc = PdfDocument.Open(fileStream, new ParsingOptions()
                     {
                         Logger = new PdfLogger(Logger),
@@ -71,7 +77,7 @@ namespace COMPASS.Common.Features.Metadata.Sources
             {
                 //in case pdf is corrupt: PdfDocument.Open will throw error
                 //in those cases: import the pdf without opening it
-                Logger.Error($"Failed to read metadata from {Path.GetFileName(sources.Path)}", ex);
+                Logger.Error($"Failed to read metadata from {sources.File.Name}", ex);
                 Logger.Warn($"Failed to read metadata from {metaData.Title}");
             }
 
@@ -81,15 +87,15 @@ namespace COMPASS.Common.Features.Metadata.Sources
         public override Task<IMagickImage<byte>?> FetchCover(SourceSet sources, CancellationToken cancellationToken = default)
         {
             //return false if the file doesn't exist
-            if (!FileFormatUtils.IsPDFFile(sources.Path) ||
-                !File.Exists(sources.Path))
+            if (!FileFormatUtils.IsPDFFile(sources.File?.AccessPath) ||
+                !File.Exists(sources.File?.AccessPath))
             {
                 return Task.FromResult<IMagickImage<byte>?>(null);
             }
 
             try //reading an image can throw exception if file can not be opened/read
             {
-                using var pdfStream = new FileStream(sources.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                using var pdfStream = new FileStream(sources.File.AccessPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                 using var imageStream = new MemoryStream();
 #pragma warning disable CA1416
                 PDFtoImage.Conversion.SavePng(imageStream, pdfStream, options: ReadOptions);
@@ -99,7 +105,7 @@ namespace COMPASS.Common.Features.Metadata.Sources
             }
             catch (Exception ex)
             {
-                string logMsg = $"Failed to generate cover from {Path.GetFileName(sources.Path)}";
+                string logMsg = $"Failed to generate cover from {sources.File.Name}";
                 Logger.Error(logMsg, ex);
                 return Task.FromResult<IMagickImage<byte>?>(null);
             }

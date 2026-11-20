@@ -19,7 +19,7 @@ namespace COMPASS.Common.Features.Metadata.Sources
         {
             SourceMetadata metaData = new()
             {
-                Title = Path.GetFileNameWithoutExtension(sources.Path)
+                Title = Path.GetFileNameWithoutExtension(sources.File?.RealPath ?? "")
             };
 
             foreach (var tag in GetMatchingTags(sources, availableTags))

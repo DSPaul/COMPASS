@@ -13,7 +13,7 @@
         <TextBlock TextAlignment="Center">
             The file 
             <LineBreak/>
-            <Run Text="{Binding Codex.Sources.Path}" Foreground="{StaticResource TextMutedColor}"/>
+            <Run Text="{Binding Codex.Sources.File.RealPath}" Foreground="{StaticResource TextMutedColor}"/>
             <LineBreak/>
             could not be found.
             <LineBreak/>
