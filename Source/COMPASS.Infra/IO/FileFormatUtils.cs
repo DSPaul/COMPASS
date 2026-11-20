@@ -2,7 +2,7 @@ namespace COMPASS.Infra.IO;
 
 public static class FileFormatUtils
 {
-    public static bool IsImageFile(string path)
+    public static bool IsImageFile(string? path)
     {
         if (string.IsNullOrEmpty(path))
         {
@@ -21,7 +21,7 @@ public static class FileFormatUtils
         return imgExtensions.Contains(extension);
     }
 
-    public static bool IsPDFFile(string path)
+    public static bool IsPDFFile(string? path)
     {
         if (string.IsNullOrEmpty(path))
         {

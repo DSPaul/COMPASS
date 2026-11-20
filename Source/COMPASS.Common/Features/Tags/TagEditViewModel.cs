@@ -158,15 +158,16 @@ namespace COMPASS.Common.Features.Tags
                                 codex.Tags.Contains(_source))
                 .ToList();
 
-            var splitFolders = relevantCodices.Select(codex => codex.Sources.Path)
+            var splitFolders = relevantCodices.Select(codex => codex.Sources.File?.RealPath)
+                                              .RemoveNulls()
                                               .SelectMany(path => path.Split(Path.DirectorySeparatorChar))
-                                              .ToHashSet();
+                .ToHashSet();
 
             foreach (string folder in splitFolders)
             {
                 var codicesInFolder = _codexCollectionVm.Collection.AllCodices
-                    .Where(codex => codex.Sources.HasOfflineSource())
-                    .Where(codex => codex.Sources.Path.Contains(Path.DirectorySeparatorChar + folder + Path.DirectorySeparatorChar))
+                    .Where(codex => codex.Sources.HasOfflineSource() &&
+                                    codex.Sources.File.RealPath.Contains(Path.DirectorySeparatorChar + folder + Path.DirectorySeparatorChar))
                     .ToList();
 
                 if (codicesInFolder.Count < 3) continue;  //Require at least 3 codices in same folder before we can speak of a pattern
@@ -191,7 +192,7 @@ namespace COMPASS.Common.Features.Tags
             
             var globs = WorkingCopy.LinkedGlobs.Concat(WorkingCopy.CalculatedLinkedGlobs).ToList();
             List<Codex> matchingCodices = _codexCollectionVm.Collection.AllCodices
-                .Where(codex => PathUtils.MatchesAnyGlob(codex.Sources.Path, globs) &&
+                .Where(codex => PathUtils.MatchesAnyGlob(codex.Sources.File?.RealPath, globs) &&
                                 !codex.Tags.Contains(_source))
                 .ToList();
 

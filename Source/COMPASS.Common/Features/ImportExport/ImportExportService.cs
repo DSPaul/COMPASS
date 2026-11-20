@@ -7,6 +7,7 @@ using COMPASS.Common.Features.Persistence.Repositories;
 using COMPASS.Common.Features.Persistence.Storage;
 using COMPASS.Infra.Application;
 using COMPASS.Infra.Avalonia.Files;
+using COMPASS.Infra.Collections;
 using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Infra.Measuring;
@@ -271,7 +272,7 @@ public class ImportExportService(
                 foreach(var codex in collection.AllCodices)
                 {
                     //Clear the paths as they will point to files that aren't there anyway
-                    codex.Sources.Path = string.Empty;
+                    codex.Sources.File = null;
                 }
             }
 
@@ -410,30 +411,35 @@ public class ImportExportService(
     private async static Task AddUserFilesToArchive(CodexCollection collection, IWritableAsyncArchive<ZipWriterOptions> archive)
     {
         //Change Codex Path to relative and add those files if the options is set
-        var itemsWithOfflineSource = collection.AllCodices
+        var fileSnapshots = collection.AllCodices
             .Where(codex => codex.Sources.HasOfflineSource())
+            .Select(codex => codex.Sources.File)
+            .RemoveNulls()
             .ToList();
-        string commonFolder = PathUtils.GetCommonFolder(itemsWithOfflineSource.Select(codex => codex.Sources.Path).ToList());
 
-        if(itemsWithOfflineSource.Count == 1)
+        string commonFolder = PathUtils.GetCommonFolder(fileSnapshots.Select(f => f.RealPath).ToList());
+
+        if(fileSnapshots.Count == 1)
         {
             //single file will share full path with itself, including file name, so we need to get the directory instead
-            commonFolder = Path.GetDirectoryName(itemsWithOfflineSource[0].Sources.Path) ?? string.Empty;
+            commonFolder = Path.GetDirectoryName(fileSnapshots[0].RealPath) ?? string.Empty;
         }
 
-        foreach (Codex codex in itemsWithOfflineSource)
+        foreach (var fileSnapshot in fileSnapshots)
         {
-            string relativePath = codex.Sources.Path[commonFolder.Length..]
+            string relativePath = fileSnapshot.RealPath[commonFolder.Length..]
                 .TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
             //Add the file
-            if (File.Exists(codex.Sources.Path))
+            if (File.Exists(fileSnapshot.AccessPath))
             {
-                await archive.AddEntryAsync(Path.Combine(Constants.DIR_FILES, relativePath), codex.Sources.Path);
+                await archive.AddEntryAsync(Path.Combine(Constants.DIR_FILES, relativePath), fileSnapshot.AccessPath);
             }
 
             //keep the relative path and make it portable, will be used during import to link the included files
-            codex.Sources.Path = PathUtils.ToPortablePath(relativePath);
+            string portablePath = PathUtils.ToPortablePath(relativePath);
+            fileSnapshot.AccessPath = portablePath;
+            fileSnapshot.RealPath = portablePath;
         }
     }
 

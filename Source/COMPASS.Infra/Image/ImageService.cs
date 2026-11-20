@@ -6,7 +6,7 @@ namespace COMPASS.Infra.Image
 {
     internal class ImageService(ILogger logger) : IImageService
     {
-        public IMagickImage<byte>? LoadImage(string imagePath)
+        public IMagickImage<byte>? LoadImage(string? imagePath)
         {
             //check if it's a valid file
             if (string.IsNullOrEmpty(imagePath) || !Path.Exists(imagePath))
@@ -32,8 +32,13 @@ namespace COMPASS.Infra.Image
             }
         }
 
-        public async Task<IMagickImage<byte>?> LoadImageAsync(string imagePath, CancellationToken cancellationToken = default)
+        public async Task<IMagickImage<byte>?> LoadImageAsync(string? imagePath, CancellationToken cancellationToken = default)
         {
+            if(string.IsNullOrEmpty(imagePath) || !Path.Exists(imagePath))
+            {
+                return null;
+            }
+
             return await Task.Run(() => LoadImage(imagePath), cancellationToken);
         }
     }

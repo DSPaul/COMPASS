@@ -138,13 +138,20 @@ public class CodexCollectionOperations(
         var targetCollection = targetCollectionHandle.CollectionVM.Collection;
 
         //filter out codices already in collection & banned paths
-        IEnumerable<string> existingPaths = targetCollection.AllCodices.Select(codex => codex.Sources.Path);
+        HashSet<string> existingPaths = targetCollection.AllCodices
+            .Select(codex => codex.Sources.File?.RealPath)
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .RemoveNulls() //redundant with Where clause above, but makes compiler happy
+            .ToHashSet();
+
         var sourceSets = paths
-            .Except(existingPaths)
-            .Except(targetCollection.Info.BanishedPaths)
-            .Select(path => new SourceSet()
+            .Select(p => new FileSnapshot(p))
+            .DistinctBy(f => f.RealPath)
+            .Where(f => !existingPaths.Contains(f.RealPath))
+            .Where(f => !PathUtils.MatchesAnyGlob(f.RealPath, targetCollection.Info.BanishedPaths))
+            .Select(f => new SourceSet()
             {
-                Path = path,
+                File = f,
             })
             .ToList();
 

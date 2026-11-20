@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 
 namespace COMPASS.Common.Domain
 {
@@ -7,7 +8,11 @@ namespace COMPASS.Common.Domain
         public SourceSet Copy() => new()
         {
             SourceURL = SourceURL,
-            Path = Path,
+            File = File is null ? null : new FileSnapshot()
+            {
+                AccessPath = File.AccessPath,
+                RealPath = File.RealPath
+            },
             ISBN = ISBN
         };
 
@@ -30,12 +35,7 @@ namespace COMPASS.Common.Domain
             }
         }
 
-        private string _path = "";
-        public string Path
-        {
-            get => _path;
-            set => SetProperty(ref _path, value);
-        }
+        public FileSnapshot? File { get; set => SetProperty(ref field, value) ; }
 
         private string _isbn = "";
         public string ISBN
@@ -44,13 +44,18 @@ namespace COMPASS.Common.Domain
             set => SetProperty(ref _isbn, value);
         }
 
+        [MemberNotNullWhen(true, nameof(File))]
+        public bool HasOfflineSource() => File is not null && !String.IsNullOrWhiteSpace(File.AccessPath);
+
+        public bool HasOnlineSource() => !String.IsNullOrWhiteSpace(SourceURL);
+
         public string? FileType
         {
             get
             {
                 if (HasOfflineSource())
                 {
-                    return System.IO.Path.GetExtension(Path);
+                    return System.IO.Path.GetExtension(File.AccessPath);
                 }
 
                 else if (HasOnlineSource())
@@ -68,11 +73,6 @@ namespace COMPASS.Common.Domain
                 }
             }
         }
-        public string FileName => System.IO.Path.GetFileName(Path);
-
-        public bool HasOfflineSource() => !String.IsNullOrWhiteSpace(Path);
-
-        public bool HasOnlineSource() => !String.IsNullOrWhiteSpace(SourceURL);
 
         public override string ToString()
         {
@@ -80,7 +80,7 @@ namespace COMPASS.Common.Domain
 
             if (HasOfflineSource())
             {
-                sources.Add($"File: '{FileName}'");
+                sources.Add($"File: '{File.Name}'");
             }
             else if (HasOnlineSource())
             {

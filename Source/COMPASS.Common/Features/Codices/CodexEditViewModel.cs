@@ -28,7 +28,8 @@ namespace COMPASS.Common.Features.Codices
         private readonly IPreferencesService _preferencesService;
         private readonly CodexOperations _codexOperations;
         public CodexEditViewModel(CodexViewModelFactory codexViewModelFactory, TagEditViewModelFactory tagEditViewModelFactory,
-            IFilesService filesService, IPreferencesService preferencesService, ICoverService coverService, CodexOperations codexOperations, IActiveTabContext activeTabContext,
+            IFilesService filesService, IPreferencesService preferencesService, ICoverService coverService, 
+            CodexOperations codexOperations, IActiveTabContext activeTabContext,
             Codex sourceCodex, bool createNew = false, CollectionTabVM? tabVm = null)
             : base(sourceCodex, createNew, codex => codexViewModelFactory.Create(codex, (tabVm ?? activeTabContext.ActiveTab)!.CollectionVM))
         {
@@ -38,7 +39,7 @@ namespace COMPASS.Common.Features.Codices
             _preferencesService = preferencesService;
             _codexOperations = codexOperations;
             _coverService = coverService;
-        
+
             var publisherList = TabVM.FiltersVM.PublisherList;
             PublisherOptions = ["", ..publisherList];
 
@@ -103,12 +104,33 @@ namespace COMPASS.Common.Features.Codices
             source.Collection.Save();
         }
 
+        protected override void Clear()
+        {
+            base.Clear();
+            OnPropertyChanged(nameof(FilePath));
+        }
+
+        /// <summary>
+        /// Path shown in and typed into the path field. Setting it creates a new snapshot so the
+        /// access path and real path always change together.
+        /// </summary>
+        public string FilePath
+        {
+            get => WorkingCopy.Sources.File?.RealPath ?? "";
+            set
+            {
+                if (value == FilePath) return;
+                WorkingCopy.Sources.File = string.IsNullOrWhiteSpace(value) ? null : new FileSnapshot(value);
+                OnPropertyChanged();
+            }
+        }
+
         private AsyncRelayCommand? _browsePathCommand;
         public AsyncRelayCommand BrowsePathCommand => _browsePathCommand ??= new(BrowsePath);
         private async Task BrowsePath()
         {
             IStorageFolder? startLocation = null;
-            string? directory = Path.GetDirectoryName(WorkingCopy.Sources.Path);
+            string? directory = Path.GetDirectoryName(WorkingCopy.Sources.File?.RealPath);
             if (!string.IsNullOrWhiteSpace(directory))
             {
                 startLocation = await _filesService.TryGetFolderFromPathAsync(directory).ConfigureAwait(false);
@@ -118,13 +140,22 @@ namespace COMPASS.Common.Features.Codices
             {
                 var files = await _filesService.OpenFilesAsync(new()
                 {
-                    SuggestedStartLocation = startLocation
+                    SuggestedStartLocation = startLocation,
+                    AllowMultiple = false
                 });
 
                 if (files.Any())
                 {
                     using var file = files.Single();
-                    WorkingCopy.Sources.Path = file.Path.LocalPath;
+                    if(file.TryGetLocalPath() is string localPath)
+                    {
+                        WorkingCopy.Sources.File = new FileSnapshot(localPath);
+                    }
+                    else
+                    {
+                        WorkingCopy.Sources.File = null;
+                    }
+                    OnPropertyChanged(nameof(FilePath));
                 }
             }
             finally
@@ -303,7 +334,8 @@ namespace COMPASS.Common.Features.Codices
         IActiveTabContext activeTabContext)
     {
         public CodexEditViewModel Create(Codex sourceCodex, bool createNew = false, CollectionTabVM? tabVm = null)
-            => new(codexViewModelFactory, tagEditViewModelFactory, filesService, preferencesService, coverService, codexOperations, activeTabContext, sourceCodex, createNew, tabVm);
+            => new(codexViewModelFactory, tagEditViewModelFactory, filesService, preferencesService, coverService, codexOperations, 
+                activeTabContext, sourceCodex, createNew, tabVm);
     }
 }
 

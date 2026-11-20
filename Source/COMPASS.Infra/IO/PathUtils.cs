@@ -230,7 +230,7 @@ public static class PathUtils
     /// <summary>
     /// True when the path (or URL) matches any of the globs.
     /// </summary>
-    public static bool MatchesAnyGlob(string filePath, IList<string> globs )
+    public static bool MatchesAnyGlob(string? filePath, IList<string> globs )
     {
         if (string.IsNullOrEmpty(filePath)) return false;
         if (globs.Count == 0) return false;

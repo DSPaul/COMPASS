@@ -19,7 +19,7 @@ namespace COMPASS.Common.Features.Metadata.Sources
         
         public override MetadataSourceType Type => MetadataSourceType.Image;
 
-        public override bool IsValidSource(SourceSet sources) => File.Exists(sources.Path) && FileFormatUtils.IsImageFile(sources.Path);
+        public override bool IsValidSource(SourceSet sources) => File.Exists(sources.File?.AccessPath) && FileFormatUtils.IsImageFile(sources.File?.AccessPath);
 
         public override Task<SourceMetadata> GetMetadata(SourceSet sources, IList<Tag> availableTags, CancellationToken cancellationToken = default)
         {
@@ -31,6 +31,6 @@ namespace COMPASS.Common.Features.Metadata.Sources
             return Task.FromResult(metaData);
         }
         public override async Task<IMagickImage<byte>?> FetchCover(SourceSet sources, CancellationToken cancellationToken = default) 
-            => await _imageService.LoadImageAsync(sources.Path, cancellationToken);
+            => await _imageService.LoadImageAsync(sources.File?.AccessPath, cancellationToken);
     }
 }

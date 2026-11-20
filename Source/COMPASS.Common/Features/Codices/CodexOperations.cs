@@ -79,15 +79,15 @@ namespace COMPASS.Common.Features.Codices
             if (!toOpen.Sources.HasOfflineSource()) return false;
             try
             {
-                Process.Start(new ProcessStartInfo(toOpen.Sources.Path) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(toOpen.Sources.File.AccessPath) { UseShellExecute = true });
                 toOpen.LastOpened = DateTime.Now;
                 toOpen.OpenedCount++;
-                logger.Info($"Opened {toOpen.Sources.Path}");
+                logger.Info($"Opened {toOpen.Sources.File.RealPath}");
                 return true;
             }
             catch (Exception ex)
             {
-                logger.Warn($"Failed to open {toOpen.Sources.Path}", ex);
+                logger.Warn($"Failed to open {toOpen.Sources.File.RealPath}", ex);
 
                 var fileNotFoundVM = fileNotFoundViewModelFactory.Value.Create(toOpen);
                 await WindowManager.OpenModal(fileNotFoundVM);
@@ -263,7 +263,7 @@ namespace COMPASS.Common.Features.Codices
         //Show in Explorer
         public void ShowInExplorer(Codex? toShow)
         {
-            string? filePath = toShow?.Sources.Path;
+            string? filePath = toShow?.Sources.File?.RealPath;
 
             if (string.IsNullOrEmpty(filePath)) return;
 

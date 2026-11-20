@@ -100,7 +100,7 @@ public static class RandomGenerator
             Sources = new()
             {
                 ISBN = GetRandomISBN(),
-                Path = GetRandomBool() ? GetRandomPath() : string.Empty,       //randomly decide if it has a path
+                File = GetRandomBool() ? CreateFileSnapshot(GetRandomPath()) : null,   //randomly decide if it has a path
                 SourceURL = GetRandomBool() ? GetRandomUrl() : string.Empty,   //randomly decide if it has a URL
             }
         };
@@ -198,6 +198,9 @@ public static class RandomGenerator
         //Add a random file name
         return Path.Combine(path, Path.GetRandomFileName());
     }
+
+    // Built without the path resolver so generated data does not need a DI container
+    private static FileSnapshot CreateFileSnapshot(string path) => new() { AccessPath = path, RealPath = path };
 
     public static string GetRandomUrl()
     {

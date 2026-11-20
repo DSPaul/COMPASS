@@ -83,7 +83,7 @@ namespace COMPASS.Common.Features.Persistence.XmlDtos
                 Sources = new SourceSet()
                 {
                     SourceURL = dto.SourceURL,
-                    Path = dto.Path,
+                    File = string.IsNullOrWhiteSpace(dto.Path) ? null : new FileSnapshot(dto.Path),
                     ISBN = dto.ISBN,
                 },
                 
@@ -125,7 +125,7 @@ namespace COMPASS.Common.Features.Persistence.XmlDtos
 
                 //Sources
                 SourceURL = model.Sources.SourceURL.Sanitize(),
-                Path = model.Sources.Path.Sanitize(),
+                Path = model.Sources.File?.AccessPath.Sanitize() ?? "",
                 ISBN = model.Sources.ISBN.Sanitize(),
             };
 

@@ -48,8 +48,8 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
     }
     
     public IEnumerable<Codex> BrokenCodices => SelectedCollectionVm?.Collection.AllCodices
-        .Where(codex => codex.Sources.HasOfflineSource()) //do this check so the message doesn't count codices that never had a path to begin with
-        .Where(codex => !Path.Exists(codex.Sources.Path)) ?? [];
+        //HasOfflineSource check so the message doesn't count codices that never had a path to begin with
+        .Where(codex => codex.Sources.HasOfflineSource() && !Path.Exists(codex.Sources.File.AccessPath)) ?? [];
 
     public int BrokenCodicesAmount => BrokenCodices.Count();
     public string BrokenCodicesMessage => $"Broken references detected: {BrokenCodicesAmount}.";
@@ -63,7 +63,7 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
             HashSet<string> folderPaths = new(StringComparer.Ordinal);
             foreach (Codex codex in BrokenCodices)
             {
-                string? folderPath = Path.GetDirectoryName(codex.Sources.Path);
+                string? folderPath = Path.GetDirectoryName(codex.Sources.File?.RealPath);
                 while (!string.IsNullOrEmpty(folderPath))
                 {
                     folderPaths.Add(folderPath);
@@ -175,16 +175,16 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
         foreach (Codex codex in SelectedCollectionVm.Collection.AllCodices)
         {
             if (!codex.Sources.HasOfflineSource() || //If no file referenced
-                File.Exists(codex.Sources.Path) || //or reference file exists
-                !codex.Sources.Path.Contains(oldPath)) //or path does not contain the substring that is being replaced
+                File.Exists(codex.Sources.File.AccessPath) || //or reference file exists
+                !codex.Sources.File.RealPath.Contains(oldPath)) //or path does not contain the substring that is being replaced
             {
                 continue;
             }
 
 
-            string updatedPath = codex.Sources.Path.Replace(oldPath, newPath);
+            string updatedPath = codex.Sources.File.RealPath.Replace(oldPath, newPath);
             if (!File.Exists(updatedPath)) continue;
-            codex.Sources.Path = updatedPath;
+            codex.Sources.File = new FileSnapshot(updatedPath);
             AmountRenamed++;
         }
 
@@ -200,7 +200,7 @@ public class BrokenFileRefsToolViewModel : ValidatableViewModelBase, IToolViewMo
         
         foreach (Codex codex in BrokenCodices)
         {
-            codex.Sources.Path = "";
+            codex.Sources.File = null;
         }
 
         BrokenCodicesChanged();
