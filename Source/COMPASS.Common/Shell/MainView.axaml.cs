@@ -6,6 +6,7 @@ using COMPASS.Common.Features.Filtering.Filters;
 using COMPASS.Common.Features.Layouts;
 using COMPASS.Common.Features.Tags;
 using COMPASS.Infra.Avalonia.DragDrop;
+using COMPASS.Infra.Avalonia.Input;
 using COMPASS.Common.Domain;
 using COMPASS.Common.Features.Tabs;
 
@@ -54,7 +55,7 @@ public partial class MainView : UserControl
         {
             case Key.S:
                 // Ctrl + S to search
-                if (e.KeyModifiers == KeyModifiers.Control)
+                if (e.KeyModifiers == PlatformKeyModifiers.Command)
                 {
                     Searchbar.Focus();
                     e.Handled = true;
@@ -63,19 +64,19 @@ public partial class MainView : UserControl
 
             case Key.I:
                 // Ctrl + I toggle info
-                if (e.KeyModifiers == KeyModifiers.Control && ActiveTabVM != null)
+                if (e.KeyModifiers == PlatformKeyModifiers.Command && ActiveTabVM != null)
                 {
                     ActiveTabVM.CurrentLayout.CodexInfoVM.ShowCodexInfo = !ActiveTabVM.CurrentLayout.CodexInfoVM.ShowCodexInfo;
                     e.Handled = true;
                 }
                 break;
             case Key.T:
-                if (e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))
+                if (e.KeyModifiers == (PlatformKeyModifiers.Command | KeyModifiers.Shift))
                 {
                     TabsVM?.ReopenTab();
                     e.Handled = true;
                 }
-                else if (e.KeyModifiers == KeyModifiers.Control)
+                else if (e.KeyModifiers == PlatformKeyModifiers.Command)
                 {
                     TabsVM?.CreateTab();
                     e.Handled = true;

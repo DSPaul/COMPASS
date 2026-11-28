@@ -10,7 +10,7 @@
 
 
 # COMPASS
-Codex Organizer to make Pen-and-paper Adventuring Super Simple or COMPASS for short is a desktop application to organize and manage all your TTRPG resources, inspired by [Playnite](https://github.com/JosefNemec/Playnite). It is availabe for both Windows and Linux. You can download the latest Windows version of COMPASS over at https://www.compassapp.info or in the [Github Releases section](https://github.com/DSPaul/COMPASS/releases). On Linux, COMPASS is available on Flathub.
+Codex Organizer to make Pen-and-paper Adventuring Super Simple or COMPASS for short is a desktop application to organize and manage all your TTRPG resources, inspired by [Playnite](https://github.com/JosefNemec/Playnite). It is available for Windows, Linux and macOS. You can download the latest Windows version of COMPASS over at https://www.compassapp.info or in the [Github Releases section](https://github.com/DSPaul/COMPASS/releases). On Linux, COMPASS is available on Flathub. On macOS, download the `.dmg` for your Mac (Apple Silicon or Intel) from the Github Releases section. The macOS app is not notarized by Apple yet, so the first time you open it macOS will refuse to start it: go to *System Settings > Privacy & Security* and click *Open Anyway*.
 
 <a href="https://flathub.org/en-GB/apps/info.compassapp.COMPASS"><img width="200" alt="Get it on Flathub" src="https://flathub.org/api/badge?locale=en&size=padded"/></a>
 

@@ -1,10 +1,8 @@
-using Avalonia.Controls;
 using CommunityToolkit.Mvvm.Input;
 using COMPASS.Common.Features.CodexCollections;
 using COMPASS.Common.Features.Layouts;
 using COMPASS.Common.Features.Settings;
 using COMPASS.Infra.Application;
-using COMPASS.Infra.Avalonia.Application;
 using COMPASS.Infra.Avalonia.Modal;
 using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
@@ -21,13 +19,12 @@ namespace COMPASS.Common.Shell
     public class MainViewModel : ValidatableViewModelBase
     {
         private readonly ILogger _logger;
-        private readonly IUIService _uiService;
         private readonly UpdateManager _updateManager;
         private readonly CollectionManager _collectionManager;
         private readonly SettingsViewModelFactory _settingsViewModelFactory;
 
         public MainViewModel(IApplicationService applicationService,
-            ILogger logger, IUIService uiService, 
+            ILogger logger, 
             UpdateManager updateManager, 
             CollectionManager collectionManager, 
             ConnectivityManager connectivityManager, 
@@ -37,7 +34,6 @@ namespace COMPASS.Common.Shell
             SettingsViewModelFactory settingsViewModelFactory)
         {
             _logger = logger;
-            _uiService = uiService;
             _updateManager = updateManager;
             _collectionManager = collectionManager;
             _settingsViewModelFactory = settingsViewModelFactory;
@@ -99,7 +95,6 @@ namespace COMPASS.Common.Shell
 
         #region Properties
 
-        public GridLength WindowControlsSpacing => _uiService.WindowControlsSpacing;
         
         public static bool SaveOnClose { get; set; } = true;
 

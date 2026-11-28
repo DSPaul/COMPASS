@@ -9,6 +9,7 @@ using COMPASS.Common.Features.Metadata.Properties;
 using COMPASS.Common.Features.Metadata.Sources;
 using COMPASS.Common.Features.Persistence.Storage;
 using COMPASS.Common.Features.Settings;
+using COMPASS.Infra.Avalonia.Input;
 using COMPASS.Infra.Avalonia.Modal;
 using COMPASS.Infra.Collections;
 using COMPASS.Infra.IO;
@@ -678,7 +679,7 @@ namespace COMPASS.Common.Features.Codices
                     e.Handled = true;
                     break;
                 case Key.E:
-                    if (e.KeyModifiers == KeyModifiers.Control)
+                    if (e.KeyModifiers == PlatformKeyModifiers.Command)
                     {
                         //CTRL + E
                         await EditCodices(codices);
@@ -686,7 +687,7 @@ namespace COMPASS.Common.Features.Codices
                     }
                     break;
                 case Key.F:
-                    if (e.KeyModifiers == KeyModifiers.Control)
+                    if (e.KeyModifiers == PlatformKeyModifiers.Command)
                     {
                         //CTRL + F
                         FavoriteCodices(codices);

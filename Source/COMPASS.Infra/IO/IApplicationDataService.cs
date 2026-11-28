@@ -5,9 +5,12 @@ public interface IApplicationDataService
     /// <summary>
     /// Fixed, machine-local directory for app-managed data: redirect file, logs, thumbnails, installers.
     /// Never redirected and never synced.
+    /// On macOS, ApplicationData and LocalApplicationData are the same folder, so the app data uses the bundle id
+    /// as folder name to keep it apart from the user data, which can be moved or wiped as a whole.
     /// </summary>
     public static readonly string ApplicationDataPath =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Directories.ROOT);
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            OperatingSystem.IsMacOS() ? Directories.MACOS_BUNDLE_ID : Directories.ROOT);
 
     string UserDataPath { get; set; }
 

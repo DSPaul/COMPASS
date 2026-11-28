@@ -26,11 +26,11 @@
         
         <Separator/>
         
-        <MenuItem Header="Edit..." InputGesture="Ctrl + E"
+        <MenuItem Header="Edit..." InputGesture="{OnPlatform Default=Ctrl+E, macOS=Cmd+E}"
                   Command="{Binding SelectedCodex.EditCodexCommand}"
                   Icon="{materialIcons:MaterialIconExt Kind=Edit}"/>
         
-        <MenuItem IsChecked="{Binding SelectedCodex.Favorite}" InputGesture="Ctrl + F"
+        <MenuItem IsChecked="{Binding SelectedCodex.Favorite}" InputGesture="{OnPlatform Default=Ctrl+F, macOS=Cmd+F}"
                   Command="{Binding SelectedCodex.FavoriteCodexCommand}">
             <MenuItem.Icon>
                 <materialIcons:MaterialIcon Kind="Favorite" Foreground="{Binding $parent[MenuItem].Tag}"/>
@@ -47,7 +47,7 @@
             </MenuItem.Theme>
         </MenuItem>
         
-        <MenuItem InputGesture="Ctrl + I" 
+        <MenuItem InputGesture="{OnPlatform Default=Ctrl+I, macOS=Cmd+I}" 
                   IsChecked="{Binding CodexInfoVM.ShowCodexInfo}"
                   Command="{Binding CodexInfoVM.ToggleCodexInfoCommand}"
                   Icon="{materialIcons:MaterialIconExt Kind=BookInformationVariant}">
@@ -105,12 +105,12 @@
                   CommandParameter="{Binding SelectedCodices}" 
                   Icon="{materialIcons:MaterialIconExt Kind=FileMultipleOutline}" />
         
-        <MenuItem Header="Bulk Edit Selection..." InputGesture="Ctrl + E"
+        <MenuItem Header="Bulk Edit Selection..." InputGesture="{OnPlatform Default=Ctrl+E, macOS=Cmd+E}"
                   Command="{Binding CodexCommands.EditCodicesCommand}"
                   CommandParameter="{Binding SelectedCodices}"
                   Icon="{materialIcons:MaterialIconExt Kind=Edit}" />
         
-        <MenuItem Header="Favorite" InputGesture="Ctrl + F"
+        <MenuItem Header="Favorite" InputGesture="{OnPlatform Default=Ctrl+F, macOS=Cmd+F}"
                   Command="{Binding CodexCommands.FavoriteCodicesCommand}"
                   CommandParameter="{Binding SelectedCodices}"
                   Icon="{materialIcons:MaterialIconExt Kind=Favorite}"/>

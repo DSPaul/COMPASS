@@ -12,7 +12,7 @@
         x:Class="COMPASS.Common.Features.Notifications.NotificationWindow"
         WindowStartupLocation="CenterOwner"
         SizeToContent="Height" WindowDecorations="None"
-        Background="Transparent"
+        Background="Transparent" TransparencyLevelHint="Transparent"
         Title="Notification" MinHeight="200" Width="450"
         x:DataType="models:Notification">
     <Border BorderBrush="DimGray" BorderThickness="1" CornerRadius="10"

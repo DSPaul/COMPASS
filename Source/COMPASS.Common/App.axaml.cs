@@ -147,4 +147,16 @@ public partial class App : Application
 
         return freshInstall ? 0 : lastRanVersion?.Major ?? 1;
     }
+
+    private void AboutMenuItem_OnClick(object? sender, EventArgs e) => OpenSettingsTab("About");
+
+    private void SettingsMenuItem_OnClick(object? sender, EventArgs e) => OpenSettingsTab("");
+
+    private void OpenSettingsTab(string tab)
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow.DataContext: MainViewModel mainVm })
+        {
+            mainVm.OpenSettingsCommand.Execute(tab);
+        }
+    }
 }

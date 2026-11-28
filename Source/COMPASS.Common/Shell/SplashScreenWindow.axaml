@@ -5,7 +5,7 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="COMPASS.Common.Shell.SplashScreenWindow"
         WindowDecorations="None" SizeToContent="WidthAndHeight"
-        WindowStartupLocation="CenterScreen" Background="Transparent"
+        WindowStartupLocation="CenterScreen" Background="Transparent" TransparencyLevelHint="Transparent"
         TransparencyBackgroundFallback="{StaticResource CompassJade}"
         Title="SplashScreenWindow">
     <Image Source="/Assets/COMPASS_Logo.png" Width="600"/>

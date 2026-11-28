@@ -5,16 +5,18 @@ namespace COMPASS.Infra.IO;
 public static class PathUtils
 {
     /// <summary>
-    /// How paths are compared on this platform: the filesystem is
-    /// case-insensitive on Windows, case-sensitive elsewhere.
+    /// How paths are compared on this platform: the filesystem is case-insensitive
+    /// on Windows and macOS (APFS default), case-sensitive elsewhere.
     /// </summary>
-    public static StringComparison PathComparison => OperatingSystem.IsWindows()
+    public static StringComparison PathComparison => IsFileSystemCaseInsensitive
         ? StringComparison.OrdinalIgnoreCase
         : StringComparison.Ordinal;
 
-    public static StringComparer PathComparer => OperatingSystem.IsWindows()
+    public static StringComparer PathComparer => IsFileSystemCaseInsensitive
         ? StringComparer.OrdinalIgnoreCase
         : StringComparer.Ordinal;
+
+    private static bool IsFileSystemCaseInsensitive => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
 
     /// <summary>
     /// Full path of the first file named <paramref name="executableName"/> found in one of the

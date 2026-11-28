@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>COMPASS</AssemblyName>
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
+    <!-- The .app bundle needs the native COMPASS executable next to COMPASS.dll -->
+    <UseAppHost>true</UseAppHost>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.157.0" />
+    <!-- Both are referenced unconditionally to keep the lock file identical for every RID;
+         each only ships runtimes/<rid>/native, so publish picks the one matching the target RID. -->
+    <PackageReference Include="OpenCvSharp5.runtime.osx.arm64" Version="5.1.0.20261115" />
+    <PackageReference Include="OpenCvSharp5.runtime.osx.x64" Version="5.1.0.20261115" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\COMPASS.Common\COMPASS.Common.csproj" />
+    <ProjectReference Include="..\COMPASS.Infra\COMPASS.Infra.csproj" />
+  </ItemGroup>
+</Project>

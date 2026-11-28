@@ -6,6 +6,7 @@
   </Configurations>
   <Folder Name="/Desktop/">
     <Project Path="Source/COMPASS.Linux/COMPASS.Linux.csproj" />
+    <Project Path="Source/COMPASS.macOS/COMPASS.macOS.csproj" />
     <Project Path="Source/COMPASS.Windows/COMPASS.Windows.csproj" />
   </Folder>
   <Folder Name="/Docs/">
@@ -27,6 +28,7 @@
   <Folder Name="/Tests/">
     <Project Path="Tests/COMPASS.IntegrationTests.Common/COMPASS.IntegrationTests.Common.csproj" />
     <Project Path="Tests/COMPASS.IntegrationTests.Linux/COMPASS.IntegrationTests.Linux.csproj" />
+    <Project Path="Tests/COMPASS.IntegrationTests.macOS/COMPASS.IntegrationTests.macOS.csproj" />
     <Project Path="Tests/COMPASS.IntegrationTests.Windows/COMPASS.IntegrationTests.Windows.csproj" />
     <Project Path="Tests/COMPASS.Tests.Common/COMPASS.Tests.Common.csproj" />
     <Project Path="Tests/COMPASS.Tests.UI/COMPASS.Tests.UI.csproj" />

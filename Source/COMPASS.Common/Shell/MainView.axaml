@@ -36,6 +36,7 @@
               Height="{Binding $parent[Window].ExtendClientAreaTitleBarHeightHint}"
               Background="{StaticResource TitlebarBackground}">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{OnPlatform Default=0, macOS=75}" />  <!-- Window controls (left) -->
                 <ColumnDefinition Width="auto" /> <!-- Logo -->
                 <ColumnDefinition Width="auto" behaviors:ShinkPriority.ColumnShrinkPriority="2"/> <!-- Tabs -->
                 <ColumnDefinition Width="*" />    <!-- Spacing -->
@@ -44,26 +45,28 @@
                 <ColumnDefinition Width="*" />    <!-- Spacing -->
                 <ColumnDefinition Width="auto"/> <!-- Update Button -->
                 <ColumnDefinition Width="auto"/> <!-- Settings Button -->
-                <ColumnDefinition Width="{Binding WindowControlsSpacing, Mode=OneTime}" />  <!-- Window controls -->
+                <ColumnDefinition Width="{OnPlatform Default=0, Windows=140}" />  <!-- Window controls (right) -->
             </Grid.ColumnDefinitions>
             
-            <Image Source="/Assets/COMPASS_Icon.png" Height="30" Width="30" Margin="15, 0"
+            <!-- Hidden on macOS, where the window buttons sit at the top left -->
+            <Image Grid.Column="1" Source="/Assets/COMPASS_Icon.png" Height="30" Width="30" Margin="15, 0"
+                   IsVisible="{OnPlatform Default=True, macOS=False}"
                    IsHitTestVisible="False"
                    VerticalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
 
             <!--Collection Selection-->
-            <tabs:TabStrip Grid.Column="1" 
+            <tabs:TabStrip Grid.Column="2" 
                            WindowDecorationProperties.ElementRole="User"
                            DataContext="{Binding TabsVM}"/>
 
             <!--Search Bar-->
-            <Border Grid.Column="3" WindowDecorationProperties.ElementRole="User"
+            <Border Grid.Column="4" WindowDecorationProperties.ElementRole="User"
                     Height="35" CornerRadius="4"
                     Background="{StaticResource UIElementBackground}"
                     OpacityMask="#FF222222" Margin="10,5"
                     DataContext="{Binding TabsVM.ActiveTab.FiltersVM}">
                 <Grid ColumnDefinitions="*,auto">
-                    <TextBox Grid.Column="0" x:Name="Searchbar" PlaceholderText="Search (Ctrl+S)" Margin="0"
+                    <TextBox Grid.Column="0" x:Name="Searchbar" PlaceholderText="{OnPlatform Default='Search (Ctrl+S)', macOS='Search (⌘S)'}" Margin="0"
                              Text="{Binding SearchTerm, UpdateSourceTrigger=PropertyChanged}"
                              Background="Transparent" BorderBrush="{x:Null}" />
                     <controls:IconButton Grid.Column="1" Classes="ZoomOnHover"
@@ -78,13 +81,13 @@
             </Border>
 
             <!--Update-->
-            <controls:IconButton Grid.Column="5"  WindowDecorationProperties.ElementRole="User"
+            <controls:IconButton Grid.Column="6"  WindowDecorationProperties.ElementRole="User"
                                  IsVisible="{Binding UpdateAvailable}"
                                  Icon="Download" Content="Update"
                                  Margin="5 0" Command="{Binding CheckForUpdatesCommand}"/>
 
             <!--Settings button-->
-            <controls:IconButton Grid.Column="6" WindowDecorationProperties.ElementRole="User"
+            <controls:IconButton Grid.Column="7" WindowDecorationProperties.ElementRole="User"
                                  Theme="{StaticResource IconOnly}"
                                  Icon="DotsVertical" Margin="10,0"
                                  Height="25" Background="Transparent"

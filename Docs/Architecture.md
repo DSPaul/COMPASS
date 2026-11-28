@@ -34,6 +34,7 @@ This document is a high-level map of every major feature and system in COMPASS.
 | `COMPASS.Common` | All domain/application logic, grouped by feature under `Features/<Name>/` (`Codices`, `CodexCollections`, `Tags`, `Filtering`, `Metadata`, `Covers`, `ImportExport`, `Layouts`, `Settings`, `Tools`, `Tabs`, `Logging`, `Persistence`, `ISBN`, `Notifications`). Core domain models shared by most features (`Codex`, `Tag`, `CodexCollection`, `CollectionInfo`, `Folder`, `SourceSet`, `Constants`) live in `Domain/`. Besides that, the app shell that hosts the features (`Shell/`: main window and view, left dock, progress, crash handling), the composition root (`App.axaml`, `DependencyInjection/`), `Themes/` and `Assets/` stay at the top level. Control themes for feature-specific controls (e.g. the drag & drop adorners) live next to the control in its feature and are merged through a dictionary in `Themes/` (`Themes/Adorners.axaml`). Platform-agnostic. |
 | `COMPASS.Windows` | Windows entry point & platform service implementations (update service, IO, shell open). |
 | `COMPASS.Linux` | Linux entry point & platform service implementations. |
+| `COMPASS.macOS` | macOS entry point & platform service implementations. Packaged into a `.app` and `.dmg` by `Deployment/macos/package.sh`. |
 | `COMPASS.Tests.*` | Test projects (unit, integration, UI). |
 
 Dependency injection is handled through `ServiceResolver` (`COMPASS.Infra/DependencyInjection/`, a thin static wrapper around whatever DI container each platform registers). Each project owns its registrations in an Autofac module:
@@ -44,7 +45,7 @@ Dependency injection is handled through `ServiceResolver` (`COMPASS.Infra/Depend
 | `AvaloniaModule` | `COMPASS.Infra.Avalonia/DependencyInjection/` | `ApplicationService`, `FilesService`, `CameraService`, `BarcodeDecoderService` |
 | `ApiClientsModule` | `COMPASS.ApiClients/` | Typed API clients |
 | `CommonModule` | `COMPASS.Common/DependencyInjection/` | Domain services; loads the three modules above and runs `RegisterFactories` for the Common, Infra and Infra.Avalonia assemblies |
-| `WindowsModule` / `LinuxModule` | `COMPASS.Windows/DependencyInjection/`, `COMPASS.Linux/DependencyInjection/` | Platform implementations (`IOService`, `IUIService`, `IUpdateService`, …) |
+| `WindowsModule` / `LinuxModule` / `MacModule` | `COMPASS.Windows/DependencyInjection/`, `COMPASS.Linux/DependencyInjection/`, `COMPASS.macOS/DependencyInjection/` | Platform implementations (`IOService`, `IUpdateService`, …) |
 
 The platform entry points (`Program.cs`) only register `CommonModule` and their own platform module. View-model creation, lifetimes, and the `ServiceResolver` boundaries are documented in [MVVM.md](MVVM.md).
 
@@ -55,14 +56,17 @@ graph TD;
     Infra.Avalonia-->Common;
     Common-->Windows; 
     Common-->Linux;
+    Common-->macOS;
     Common-->Tests.Common;
     Common-->Tests.UI;
     Tests.Common-->UnitTests;
     Tests.Common-->IntegrationTests.Common;
     Tests.Common-->IntegrationTests.Windows;
     Tests.Common-->IntegrationTests.Linux;
+    Tests.Common-->IntegrationTests.macOS;
     Windows-->IntegrationTests.Windows;
     Linux-->IntegrationTests.Linux;
+    macOS-->IntegrationTests.macOS;
 ```
 
 ## 2. Core Domain Models
@@ -235,7 +239,7 @@ Closed tabs are pushed onto a `Stack<TabState>`, allowing re-open ("undo close t
 | `ICoverStorageService` / `CoverStorageService` | Save, load, and delete cover art and thumbnails on disk. |
 | `IImportExportService` / `ImportExportService` | Read and write `.satchel` archives. |
 | `XmlService` (`Infra/Xml`) | Thin wrapper around `System.Xml.Serialization` used by the XML repository. |
-| `IIOService` (`Infra/IO`) / `IOServiceBase` (`Infra.Avalonia/Files`) | File copy/move/delete operations. Platform subclasses `IOService` live in `COMPASS.Windows/Services` and `COMPASS.Linux/Services`. |
+| `IIOService` (`Infra/IO`) / `IOServiceBase` (`Infra.Avalonia/Files`) | File copy/move/delete operations. Platform subclasses `IOService` live in `COMPASS.Windows/Services`, `COMPASS.Linux/Services` and `COMPASS.macOS/Services`. |
 | `IFilesService` / `FilesService` (`Infra.Avalonia/Files`) | Open/save file & folder pickers. |
 
 The `StorageStrategy` enum (`Features/Persistence/StorageStrategies.cs`) (`Xml` or `Memory`) determines which `ICodexCollectionRepository` implementation is used when constructing a `CodexCollectionVM`.
@@ -269,11 +273,11 @@ Tools are surfaced from the main menu. Each tool implements `IToolViewModel` and
 
 ## 14. Update System
 
-**Key files:** `Source/COMPASS.Infra/Updates/` (`UpdateManager.cs`, `UpdateServiceBase.cs`, `IUpdateService.cs`, `UpdatePreferences.cs`), `COMPASS.Windows/Services/UpdateService.cs`, `COMPASS.Linux/Services/UpdateService.cs`, `Docs/Updates.md`
+**Key files:** `Source/COMPASS.Infra/Updates/` (`UpdateManager.cs`, `UpdateServiceBase.cs`, `IUpdateService.cs`, `UpdatePreferences.cs`), `COMPASS.Windows/Services/UpdateService.cs`, `COMPASS.Linux/Services/UpdateService.cs`, `COMPASS.macOS/Services/UpdateService.cs`, `Docs/Updates.md`
 
 COMPASS checks the `DSPAUL/COMPASS` GitHub releases (`Constants.GITHUB_REPO_NAME` in Common, supplied to the Infra base class through the abstract `UpdateServiceBase.RepoName`) for versions newer than the running one. `UpdateManager` runs the check on startup and then on a 6-hour timer. It calls `IUpdateService.CheckForUpdates(includePrerelease)` and hands the results to `IUpdateService.OnUpdatesFound()`, which downloads the installer in the background (verifying its SHA256), shows a modal "Update Available" dialog with the changelog, and on confirmation calls `IUpdateService.HandleUpdate()`.
 
-The shared logic lives in `UpdateServiceBase`; the concrete install behaviour is platform-specific and registered per platform: Windows launches the Inno Setup installer (`COMPASS_Setup_{version}.exe`) with `/SILENT` and shuts down the app, while Linux tells the user to update through Flathub (`flatpak update`) and offers to open the Flathub page. Checking is governed by `UpdatePreferences` (`CheckForUpdates`, `IncludePrerelease`, `NotifiedUpdates`), and a title-bar Update button appears while an update is available. See [`Updates.md`](Updates.md) for the full description.
+The shared logic lives in `UpdateServiceBase`; the concrete install behaviour is platform-specific and registered per platform: Windows launches the Inno Setup installer (`COMPASS_Setup_{version}.exe`) with `/SILENT` and shuts down the app, while Linux tells the user to update through Flathub (`flatpak update`) and offers to open the Flathub page, and macOS (for now) sends the user to the GitHub release page to download the new `.dmg`. Checking is governed by `UpdatePreferences` (`CheckForUpdates`, `IncludePrerelease`, `NotifiedUpdates`), and a title-bar Update button appears while an update is available. See [`Updates.md`](Updates.md) for the full description.
 
 ## 15. API Clients
 

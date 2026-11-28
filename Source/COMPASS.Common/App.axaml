@@ -1,7 +1,15 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-             x:Class="COMPASS.Common.App" RequestedThemeVariant="Dark">
+             x:Class="COMPASS.Common.App" RequestedThemeVariant="Dark"
+             Name="COMPASS">
+  <!-- Application menu in the macOS menu bar, ignored on other platforms -->
+  <NativeMenu.Menu>
+    <NativeMenu>
+      <NativeMenuItem Header="About COMPASS" Click="AboutMenuItem_OnClick" />
+      <NativeMenuItem Header="Settings..." Gesture="Meta+OemComma" Click="SettingsMenuItem_OnClick" />
+    </NativeMenu>
+  </NativeMenu.Menu>
   <Application.Styles>
     <FluentTheme/>
     <materialIcons:MaterialIconStyles />

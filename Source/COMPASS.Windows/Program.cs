@@ -33,9 +33,19 @@ class Program
         }
         catch (Exception ex)
         {
-            var logger = ServiceResolver.Resolve<ILogger>();
-            logger.Fatal("Unhandled exception caught" ,ex);
-            CrashHandler.HandleCrash(ex);
+            try
+            {
+                var logger = ServiceResolver.Resolve<ILogger>();
+                logger.Fatal("Unhandled exception caught", ex);
+                CrashHandler.HandleCrash(ex);
+            }
+            catch (Exception crashHandlingException)
+            {
+                // The container is already disposed when the app crashes while shutting down,
+                // so the logger is gone; still report the original exception instead of aborting without a trace
+                Console.Error.WriteLine($"Unhandled exception caught: {ex}");
+                Console.Error.WriteLine($"Failed to handle the crash: {crashHandlingException}");
+            }
         }
     }
 

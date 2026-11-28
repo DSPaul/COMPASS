@@ -270,11 +270,11 @@ public class PathUtilsTests
     }
 
     [Test]
-    public void PathsEqual_DifferentCasing_MatchesOnWindows()
+    public void PathsEqual_DifferentCasing_MatchesOnWindowsAndMacOS()
     {
-        if (!OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
         {
-            Assert.Ignore("Path casing is only insignificant on Windows");
+            Assert.Ignore("Path casing is only insignificant on Windows and macOS");
         }
 
         Assert.That(PathUtils.PathsEqual(
@@ -461,11 +461,11 @@ public class PathUtilsTests
     #region GetDifferingRoot case fix
 
     [Test]
-    public void GetDifferingRoot_CaseDifference_MatchesOnWindows()
+    public void GetDifferingRoot_CaseDifference_MatchesOnWindowsAndMacOS()
     {
-        if (!OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsWindows() && !OperatingSystem.IsMacOS())
         {
-            Assert.Ignore("Path casing is only insignificant on Windows");
+            Assert.Ignore("Path casing is only insignificant on Windows and macOS");
         }
 
         string path1 = Path.Combine("A", "path", "to", "file.txt");
