@@ -4,16 +4,10 @@ using Avalonia.Platform.Storage;
 
 namespace COMPASS.Common.Features.ImportExport
 {
-    public class FileDropAdorner : TemplatedControl
+    public partial class FileDropAdorner : TemplatedControl
     {
-        public static readonly StyledProperty<string> MessageProperty =
-            AvaloniaProperty.Register<FileDropAdorner, string>(nameof(Message));
-
-        public string Message
-        {
-            get => GetValue(MessageProperty);
-            set => SetValue(MessageProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial string Message { get; set; }
 
         public FileDropAdorner(IEnumerable<IStorageItem> items)
         {

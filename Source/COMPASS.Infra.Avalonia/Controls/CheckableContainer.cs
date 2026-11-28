@@ -5,17 +5,10 @@ using Avalonia.Data;
 
 namespace COMPASS.Infra.Avalonia.Controls;
 
-public class CheckableContainer : HeaderedContentControl
+public partial class CheckableContainer : HeaderedContentControl
 {
-    public static readonly StyledProperty<bool> IsCheckedProperty =
-        AvaloniaProperty.Register<CheckableContainer, bool>(nameof(IsChecked),
-            defaultBindingMode: BindingMode.TwoWay);
-
-    public bool IsChecked
-    {
-        get => GetValue(IsCheckedProperty);
-        set => SetValue(IsCheckedProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultBindingMode = BindingMode.TwoWay)]
+    public partial bool IsChecked { get; set; }
 
     static CheckableContainer()
     {

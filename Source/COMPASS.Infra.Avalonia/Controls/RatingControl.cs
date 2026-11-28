@@ -13,7 +13,7 @@ namespace COMPASS.Infra.Avalonia.Controls;
 // This Attribute specifies that "PART_StarsPresenter" is a control, which must be present in the Control-Template
 [TemplatePart("PART_StarsPresenter", typeof(ItemsControl))]
 [TemplatePart("PART_Clear", typeof(Button))]
-public class RatingControl : TemplatedControl 
+public partial class RatingControl : TemplatedControl
 {
     private ItemsControl? _starsPresenter;
     private Button? _clearButton;
@@ -23,18 +23,8 @@ public class RatingControl : TemplatedControl
         UpdateStars();
     }
     
-    public static readonly StyledProperty<int> NumberOfStarsProperty =
-        AvaloniaProperty.Register<RatingControl, int>(
-            nameof(NumberOfStars),
-            defaultValue: 5,
-            coerce: CoerceNumberOfStars);
-
-    
-    public int NumberOfStars
-    {
-        get => GetValue(NumberOfStarsProperty);
-        set => SetValue(NumberOfStarsProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = 5, CoerceMethodName = nameof(CoerceNumberOfStars))]
+    public partial int NumberOfStars { get; set; }
 
     /// <summary>
     /// This function will coerce the <see cref="NumberOfStars"/> property. The minimum allowed number is 0
@@ -59,14 +49,8 @@ public class RatingControl : TemplatedControl
         set => SetAndRaise(ValueProperty, ref _value, value);
     }
 
-    public static readonly StyledProperty<bool> CanClearProperty = AvaloniaProperty.Register<RatingControl, bool>(
-        nameof(CanClear));
-
-    public bool CanClear
-    {
-        get => GetValue(CanClearProperty);
-        set => SetValue(CanClearProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial bool CanClear { get; set; }
 
     private bool _showClear;
 

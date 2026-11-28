@@ -13,44 +13,25 @@ namespace COMPASS.Infra.Avalonia.Controls;
 /// Like a WrapPanel but behaves more like a grid. Virtualizes items so that only
 /// those within the visible viewport (plus a scroll buffer) are measured and rendered.
 /// </summary>
-public class WrapGrid : VirtualizingPanel
+public partial class WrapGrid : VirtualizingPanel
 {
-    public static readonly StyledProperty<double> ItemWidthProperty =
-        AvaloniaProperty.Register<WrapGrid, double>(nameof(ItemWidth), double.NaN);
-
-    public static readonly StyledProperty<double> ItemHeightProperty =
-        AvaloniaProperty.Register<WrapGrid, double>(nameof(ItemHeight), double.NaN);
-
-    public static readonly StyledProperty<HorizontalAlignment> HorizontalContentAlignmentProperty =
-        AvaloniaProperty.Register<WrapGrid, HorizontalAlignment>(
-            nameof(HorizontalContentAlignment), HorizontalAlignment.Center);
-
     /// <summary>
     /// Fixed width for each item. If NaN, the width of the widest child is used.
     /// </summary>
-    public double ItemWidth
-    {
-        get => GetValue(ItemWidthProperty);
-        set => SetValue(ItemWidthProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = double.NaN)]
+    public partial double ItemWidth { get; set; }
 
     /// <summary>
     /// Fixed height for each item. If NaN, the height of the tallest child in each row is used.
     /// </summary>
-    public double ItemHeight
-    {
-        get => GetValue(ItemHeightProperty);
-        set => SetValue(ItemHeightProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = double.NaN)]
+    public partial double ItemHeight { get; set; }
 
     /// <summary>
     /// Horizontal alignment of the grid content within the panel.
     /// </summary>
-    public HorizontalAlignment HorizontalContentAlignment
-    {
-        get => GetValue(HorizontalContentAlignmentProperty);
-        set => SetValue(HorizontalContentAlignmentProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = HorizontalAlignment.Center)]
+    public partial HorizontalAlignment HorizontalContentAlignment { get; set; }
 
     #region Virtualization state
 
@@ -100,7 +81,7 @@ public class WrapGrid : VirtualizingPanel
     }
 
 
-    // Collection change — reset caches when the source list changes
+    // Collection change ï¿½ reset caches when the source list changes
     protected override void OnItemsChanged(IReadOnlyList<object?> items, NotifyCollectionChangedEventArgs e)
     {
         base.OnItemsChanged(items, e);
@@ -124,7 +105,7 @@ public class WrapGrid : VirtualizingPanel
                 // Only the new items need entries; we handle that in MeasureOverride.
                 if (e.NewStartingIndex < _itemCacheCount)
                 {
-                    // Inserted in the middle — existing cache is invalid
+                    // Inserted in the middle ï¿½ existing cache is invalid
                     RecycleAllContainers();
                     ClearAllCaches();
                 }
@@ -194,7 +175,7 @@ public class WrapGrid : VirtualizingPanel
 
 
         // Step 3: Compute bounds for ALL items using cached / estimated heights.
-        //         No containers are created here — this is a pure arithmetic pass.
+        //         No containers are created here ï¿½ this is a pure arithmetic pass.
         EnsureCaches(itemCount);
 
         double y = 0;
@@ -530,7 +511,7 @@ public class WrapGrid : VirtualizingPanel
             return container;
         }
 
-        // Bounds not yet computed — estimate the item's position and scroll to it.
+        // Bounds not yet computed ï¿½ estimate the item's position and scroll to it.
         // The viewport change that follows will trigger a proper measure pass.
         int estimatedRow = index / Max(1, _columnCount);
         double estimatedY = estimatedRow * _estimatedItemHeight;

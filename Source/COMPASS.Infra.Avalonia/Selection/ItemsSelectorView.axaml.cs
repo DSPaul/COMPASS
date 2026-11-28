@@ -11,50 +11,20 @@ namespace COMPASS.Infra.Avalonia.Selection
             InitializeComponent();
         }
         
-        public static readonly StyledProperty<object> TitleProperty =
-            AvaloniaProperty.Register<ItemsSelectorView, object>(nameof(Title));
+        [GeneratedStyledProperty]
+        public partial object Title { get; set; }
 
-        public object Title
-        {
-            get => GetValue(TitleProperty);
-            set => SetValue(TitleProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial bool IsExpanded { get; set; }
 
-        public static readonly StyledProperty<bool> IsExpandedProperty =
-            AvaloniaProperty.Register<ItemsSelectorView, bool>(nameof(IsExpanded));
+        [GeneratedStyledProperty(DefaultValue = true)]
+        public partial bool ShowSelectAll { get; set; }
 
-        public bool IsExpanded
-        {
-            get => GetValue(IsExpandedProperty);
-            set => SetValue(IsExpandedProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial ITemplate<Panel> ItemsPanel { get; set; }
 
-        public static readonly StyledProperty<bool> ShowSelectAllProperty =
-            AvaloniaProperty.Register<ItemsSelectorView, bool>(nameof(ShowSelectAll), defaultValue: true);
-
-        public bool ShowSelectAll
-        {
-            get => GetValue(ShowSelectAllProperty);
-            set => SetValue(ShowSelectAllProperty, value);
-        }
-
-        public static readonly StyledProperty<ITemplate<Panel>> ItemsPanelProperty =
-            AvaloniaProperty.Register<ItemsSelectorView, ITemplate<Panel>>(nameof(ItemsPanel));
-
-        public ITemplate<Panel> ItemsPanel
-        {
-            get => GetValue(ItemsPanelProperty);
-            set => SetValue(ItemsPanelProperty, value);
-        }
-
-        public static readonly StyledProperty<IDataTemplate> ItemTemplateProperty =
-            AvaloniaProperty.Register<ItemsSelectorView, IDataTemplate>(nameof(ItemTemplate));
-
-        public IDataTemplate ItemTemplate
-        {
-            get => GetValue(ItemTemplateProperty);
-            set => SetValue(ItemTemplateProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial IDataTemplate ItemTemplate { get; set; }
     }
 }
 

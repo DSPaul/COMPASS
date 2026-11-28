@@ -4,13 +4,8 @@ using Avalonia.Controls.Primitives;
 
 namespace COMPASS.Infra.Avalonia.Controls;
 
-public class Chip : TemplatedControl
+public partial class Chip : TemplatedControl
 {
-    public static readonly StyledProperty<string?> TextProperty = TextBlock.TextProperty.AddOwner<Chip>();
-
-    public string? Text
-    {
-        get => GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
-    }
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(TextBlock))]
+    public partial string? Text { get; set; }
 }

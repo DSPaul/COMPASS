@@ -3,7 +3,7 @@ using Avalonia.Controls.Primitives;
 
 namespace COMPASS.Common.Features.Filtering
 {
-    public class DropFilterAdorner : TemplatedControl
+    public partial class DropFilterAdorner : TemplatedControl
     {
         public static readonly StyledProperty<string> FormatProperty =
             AvaloniaProperty.Register<DropFilterAdorner, string>(nameof(Format), defaultValue: "Drop {0} here");
@@ -20,23 +20,11 @@ namespace COMPASS.Common.Features.Filtering
             }
         }
 
-        public static readonly StyledProperty<string> PrefixProperty =
-            AvaloniaProperty.Register<DropFilterAdorner, string>(nameof(Prefix));
+        [GeneratedStyledProperty]
+        public partial string Prefix { get; set; }
 
-        public string Prefix
-        {
-            get => GetValue(PrefixProperty);
-            set => SetValue(PrefixProperty, value);
-        }
-
-        public static readonly StyledProperty<string> SuffixProperty =
-            AvaloniaProperty.Register<DropFilterAdorner, string>(nameof(Suffix));
-
-        public string Suffix
-        {
-            get => GetValue(SuffixProperty);
-            set => SetValue(SuffixProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial string Suffix { get; set; }
 
         public DropFilterAdorner(Filter draggedFilter)
         {

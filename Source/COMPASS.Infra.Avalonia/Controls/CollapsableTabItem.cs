@@ -7,7 +7,7 @@ using COMPASS.Infra.Logging;
 
 namespace COMPASS.Infra.Avalonia.Controls
 {
-    public class CollapsableTabItem : ListBoxItem
+    public partial class CollapsableTabItem : ListBoxItem
     {
         public CollapsableTabItem()
         {
@@ -17,50 +17,20 @@ namespace COMPASS.Infra.Avalonia.Controls
             AddHandler(PointerPressedEvent, TabHeaderPressed, RoutingStrategies.Tunnel);
         }
 
-        public static readonly StyledProperty<object?> HeaderProperty = AvaloniaProperty.Register<CollapsableTabItem, object?>(
-        nameof(Header));
+        [GeneratedStyledProperty]
+        public partial object? Header { get; set; }
 
-        public object? Header
-        {
-            get => GetValue(HeaderProperty);
-            set => SetValue(HeaderProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial object? Icon { get; set; }
 
-        public static readonly StyledProperty<object?> IconProperty = AvaloniaProperty.Register<CollapsableTabItem, object?>(
-        nameof(Icon));
+        [GeneratedStyledProperty]
+        public partial bool HideHeader { get; set; }
 
-        public object? Icon
-        {
-            get => GetValue(IconProperty);
-            set => SetValue(IconProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial Severity AttentionSeverity { get; set; }
 
-        public static readonly StyledProperty<bool> HideHeaderProperty = AvaloniaProperty.Register<CollapsableTabItem, bool>(
-        nameof(HideHeader));
-
-        public bool HideHeader
-        {
-            get => GetValue(HideHeaderProperty);
-            set => SetValue(HideHeaderProperty, value);
-        }
-
-        public static readonly StyledProperty<Severity> AttentionSeverityProperty =
-            AvaloniaProperty.Register<CollapsableTabItem, Severity>(nameof(AttentionSeverity));
-
-        public Severity AttentionSeverity
-        {
-            get => GetValue(AttentionSeverityProperty);
-            set => SetValue(AttentionSeverityProperty, value);
-        }
-
-        public static readonly StyledProperty<bool> ShowAttentionProperty =
-            AvaloniaProperty.Register<CollapsableTabItem, bool>(nameof(ShowAttention));
-
-        public bool ShowAttention
-        {
-            get => GetValue(ShowAttentionProperty);
-            set => SetValue(ShowAttentionProperty, value);
-        }
+        [GeneratedStyledProperty]
+        public partial bool ShowAttention { get; set; }
 
         protected void TabHeaderPressed(object? sender, PointerPressedEventArgs e)
         {

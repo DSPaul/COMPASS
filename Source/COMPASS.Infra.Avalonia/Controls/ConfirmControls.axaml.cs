@@ -11,59 +11,23 @@ public partial class ConfirmControls : UserControl
         InitializeComponent();
     }
 
-    public static readonly StyledProperty<bool> CompactProperty = AvaloniaProperty.Register<ConfirmControls, bool>(
-        nameof(Compact));
+    [GeneratedStyledProperty]
+    public partial bool Compact { get; set; }
 
-    public bool Compact
-    {
-        get => GetValue(CompactProperty);
-        set => SetValue(CompactProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = "Cancel")]
+    public partial string? CancelLabel { get; set; }
 
-    public static readonly StyledProperty<string?> CancelLabelProperty = AvaloniaProperty.Register<ConfirmControls, string?>(
-        nameof(CancelLabel), "Cancel");
+    [GeneratedStyledProperty]
+    public partial MaterialIconKind? CancelIcon { get; set; }
 
-    public string? CancelLabel
-    {
-        get => GetValue(CancelLabelProperty);
-        set => SetValue(CancelLabelProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = "Ok")]
+    public partial string? ConfirmLabel { get; set; }
 
-    public static readonly StyledProperty<MaterialIconKind?> CancelIconProperty = AvaloniaProperty.Register<ConfirmControls, MaterialIconKind?>(
-        nameof(CancelIcon));
+    [GeneratedStyledProperty(DefaultValue = MaterialIconKind.Check)]
+    public partial MaterialIconKind? ConfirmIcon { get; set; }
 
-    public MaterialIconKind? CancelIcon
-    {
-        get => GetValue(CancelIconProperty);
-        set => SetValue(CancelIconProperty, value);
-    }
-
-    public static readonly StyledProperty<string?> ConfirmLabelProperty = AvaloniaProperty.Register<ConfirmControls, string?>(
-        nameof(ConfirmLabel), "Ok");
-
-    public string? ConfirmLabel
-    {
-        get => GetValue(ConfirmLabelProperty);
-        set => SetValue(ConfirmLabelProperty, value);
-    }
-
-    public static readonly StyledProperty<MaterialIconKind?> ConfirmIconProperty = AvaloniaProperty.Register<ConfirmControls, MaterialIconKind?>(
-        nameof(ConfirmIcon), defaultValue: MaterialIconKind.Check);
-
-    public MaterialIconKind? ConfirmIcon
-    {
-        get => GetValue(ConfirmIconProperty);
-        set => SetValue(ConfirmIconProperty, value);
-    }
-
-    public static readonly StyledProperty<bool> IsDefaultProperty = AvaloniaProperty.Register<ConfirmControls, bool>(
-        nameof(IsDefault), defaultValue: true);
-
-    public bool IsDefault
-    {
-        get => GetValue(IsDefaultProperty);
-        set => SetValue(IsDefaultProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = true)]
+    public partial bool IsDefault { get; set; }
     
     // We override OnPropertyChanged of the base class. That way we can react on property changes
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

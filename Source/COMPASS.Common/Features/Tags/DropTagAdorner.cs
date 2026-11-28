@@ -4,7 +4,7 @@ using COMPASS.Common.Domain;
 
 namespace COMPASS.Common.Features.Tags
 {
-    public class DropTagAdorner : TemplatedControl
+    public partial class DropTagAdorner : TemplatedControl
     {
         public static readonly StyledProperty<string> FormatProperty =
             AvaloniaProperty.Register<DropTagAdorner, string>(nameof(Format), defaultValue: "Drop {0} here");
@@ -21,23 +21,11 @@ namespace COMPASS.Common.Features.Tags
             }
         }
 
-        public static readonly StyledProperty<string> PrefixProperty =
-            AvaloniaProperty.Register<DropTagAdorner, string>(nameof(Prefix));
+        [GeneratedStyledProperty]
+        public partial string Prefix { get; set; }
 
-        public string Prefix
-        {
-            get => GetValue(PrefixProperty);
-            set => SetValue(PrefixProperty, value);
-        }
-
-        public static readonly StyledProperty<string> SuffixProperty =
-            AvaloniaProperty.Register<DropTagAdorner, string>(nameof(Suffix), defaultValue: string.Empty);
-
-        public string Suffix
-        {
-            get => GetValue(SuffixProperty);
-            set => SetValue(SuffixProperty, value);
-        }
+        [GeneratedStyledProperty(DefaultValue = "")]
+        public partial string Suffix { get; set; }
 
         public DropTagAdorner(Tag draggedTag)
         {

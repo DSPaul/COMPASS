@@ -51,14 +51,8 @@ public partial class StringListControl : UserControl
             set => SetValue(ReadOnlyItemsProperty, value);
         }
         
-        public static readonly StyledProperty<string> ReadOnlyToolTipProperty = AvaloniaProperty.Register<StringListControl, string>(
-            nameof(ReadOnlyToolTip), defaultBindingMode: BindingMode.OneTime);
-
-        public string ReadOnlyToolTip
-        {
-            get => GetValue(ReadOnlyToolTipProperty);
-            set => SetValue(ReadOnlyToolTipProperty, value);
-        }
+        [GeneratedStyledProperty(DefaultBindingMode = BindingMode.OneTime)]
+        public partial string ReadOnlyToolTip { get; set; }
 
         private string _newItemText = "";
 

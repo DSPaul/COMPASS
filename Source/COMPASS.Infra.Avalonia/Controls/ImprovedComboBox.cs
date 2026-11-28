@@ -17,7 +17,7 @@ namespace COMPASS.Infra.Avalonia.Controls;
 [TemplatePart("PART_SuggestionPopup", typeof(Popup))]
 [TemplatePart("PART_Suggestions", typeof(SelectingItemsControl))]
 [TemplatePart("PART_Chevron", typeof(IconButton))]
-public class ImprovedComboBox : ListBox
+public partial class ImprovedComboBox : ListBox
 {
     private TextBox? _inputTextBox;
     private Popup? _suggestionPopup;
@@ -231,22 +231,11 @@ public class ImprovedComboBox : ListBox
         }
     } = "";
 
-    public static readonly StyledProperty<string?> PlaceholderTextProperty = TextBox.PlaceholderTextProperty.AddOwner<ImprovedComboBox>();
+    [GeneratedStyledProperty(AddOwnerFrom = typeof(TextBox))]
+    public partial string? PlaceholderText { get; set; }
 
-    public string? PlaceholderText
-    {
-        get => GetValue(PlaceholderTextProperty);
-        set => SetValue(PlaceholderTextProperty, value);
-    }
-
-    public static readonly StyledProperty<bool> CanCreateProperty = AvaloniaProperty.Register<ImprovedComboBox, bool>(
-        nameof(CanCreate));
-
-    public bool CanCreate
-    {
-        get => GetValue(CanCreateProperty);
-        set => SetValue(CanCreateProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial bool CanCreate { get; set; }
 
     public static readonly StyledProperty<Func<string, object>> CreateItemProperty =
         AvaloniaProperty.Register<ImprovedComboBox, Func<string, object>>(nameof(CreateItem), defaultValue: s => s);

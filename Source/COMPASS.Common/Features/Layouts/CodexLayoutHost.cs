@@ -10,7 +10,7 @@ namespace COMPASS.Common.Features.Layouts;
 /// so switching between tabs only toggles which view is visible instead of rebuilding or recycling one.
 /// This keeps per-tab view state such as the selection and scroll position, and makes tab switches cheap.
 /// </summary>
-public class CodexLayoutHost : Panel
+public partial class CodexLayoutHost : Panel
 {
     private static readonly Dictionary<Type, Func<CodexLayoutView>> _viewFactories = [];
 
@@ -22,14 +22,8 @@ public class CodexLayoutHost : Panel
         where TView : CodexLayoutView, new()
         => _viewFactories[typeof(TViewModel)] = () => new TView();
 
-    public static readonly StyledProperty<LayoutViewModel?> ActiveLayoutProperty =
-        AvaloniaProperty.Register<CodexLayoutHost, LayoutViewModel?>(nameof(ActiveLayout));
-
-    public LayoutViewModel? ActiveLayout
-    {
-        get => GetValue(ActiveLayoutProperty);
-        set => SetValue(ActiveLayoutProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial LayoutViewModel? ActiveLayout { get; set; }
 
     private readonly Dictionary<LayoutViewModel, CodexLayoutView> _viewsByLayout = [];
 

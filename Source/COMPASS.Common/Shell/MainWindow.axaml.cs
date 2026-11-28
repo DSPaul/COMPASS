@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using COMPASS.Common.Features.CodexCollections;
 using COMPASS.Common.Features.Settings;
 using COMPASS.Infra.DependencyInjection;
@@ -17,6 +18,7 @@ public partial class MainWindow : Window
 
         InitializeComponent();
         ExtendClientAreaToDecorationsHint = true;
+        WindowDrawnDecorations.SetTitleBarDecorations(this, TitleBarDecorations.MinimizeButton | TitleBarDecorations.MaximizeButton | TitleBarDecorations.CloseButton);
         RestoreWindowPlacement();
     }
 
