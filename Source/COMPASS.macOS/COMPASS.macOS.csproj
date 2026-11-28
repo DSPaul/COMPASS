@@ -21,6 +21,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Run by UpdateService to swap the app bundle on update -->
+    <EmbeddedResource Include="..\..\Deployment\macos\swap_bundle.sh" LogicalName="COMPASS.macOS.swap_bundle.sh" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\COMPASS.Common\COMPASS.Common.csproj" />
     <ProjectReference Include="..\COMPASS.Infra\COMPASS.Infra.csproj" />
   </ItemGroup>

@@ -132,10 +132,45 @@ jobs:
         name: COMPASS_Flatpak_${{ matrix.arch }}
         path: COMPASS_${{ needs.get-version.outputs.version }}_${{ matrix.arch }}.flatpak
 
+  #Both architectures are built on the Apple Silicon runner: osx-x64 is a plain cross-publish,
+  #and package.sh only needs the macOS tools (sips, iconutil, codesign, hdiutil), not a matching CPU.
+  package-macos:
+    name: Create macOS disk image (${{ matrix.rid }})
+    needs: get-version
+    strategy:
+      matrix:
+        rid: [osx-arm64, osx-x64]
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ inputs.branch }}
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: 10.0.x
+
+    - name: Restore dependencies
+      run: dotnet restore Source/COMPASS.macOS/COMPASS.macOS.csproj --runtime ${{ matrix.rid }} --locked-mode
+
+    #TODO: sign with a Developer ID and notarize once there is an Apple Developer account, see package.sh
+    - name: Package
+      run: Deployment/macos/package.sh ${{ matrix.rid }}
+
+    - name: Upload disk image and update zip
+      uses: actions/upload-artifact@v7
+      with:
+        name: COMPASS_macOS_${{ matrix.rid }}
+        path: |
+          Deployment/Versions/${{ needs.get-version.outputs.version }}/*.dmg
+          Deployment/Versions/${{ needs.get-version.outputs.version }}/*_update.zip
+
   draft-release:
     name: Create Draft Release
     runs-on: ubuntu-latest
-    needs: [get-version, package-windows, package-flatpak]
+    needs: [get-version, package-windows, package-flatpak, package-macos]
 
     steps:
     - uses: actions/checkout@v6
@@ -151,6 +186,10 @@ jobs:
         --output release-notes.md
         --allow-missing
 
+    #Explains which of the many release assets to download, below the changelog
+    - name: Append download guide
+      run: sed "s/{{VERSION}}/${{ needs.get-version.outputs.version }}/g" Deployment/release_downloads.md >> release-notes.md
+
     - name: Download Windows installer
       uses: actions/download-artifact@v8
       with:
@@ -161,6 +200,13 @@ jobs:
       uses: actions/download-artifact@v8
       with:
         pattern: COMPASS_Flatpak_*
+        merge-multiple: true
+        path: release-files/
+
+    - name: Download macOS disk images
+      uses: actions/download-artifact@v8
+      with:
+        pattern: COMPASS_macOS_*
         merge-multiple: true
         path: release-files/
 

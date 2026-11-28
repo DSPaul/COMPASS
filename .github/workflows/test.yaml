@@ -163,3 +163,56 @@ jobs:
       with:
         name: log-file-linux-arm64
         path: /home/runner/.local/share/COMPASS/logs
+
+  #macos-latest runs on Apple Silicon, so this covers osx-arm64; the x64 build is only produced when packaging.
+  test-macos:
+    name: test-macos
+    runs-on: macos-latest
+
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Setup build environment
+      uses: ./.github/actions/setup-build-environment
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    #One step per test project so a failure in any of them fails the job.
+    #Every project runs even when an earlier one fails, so a single run shows all failures.
+    - name: Test unit tests
+      if: ${{ !cancelled() }}
+      run: dotnet test Tests/COMPASS.UnitTests --no-restore -v normal
+
+    - name: Test common integration tests
+      if: ${{ !cancelled() }}
+      run: dotnet test Tests/COMPASS.IntegrationTests.Common --no-restore -v normal
+
+    - name: Test macOS integration tests
+      if: ${{ !cancelled() }}
+      run: dotnet test Tests/COMPASS.IntegrationTests.macOS --no-restore -v normal
+
+    - name: Smoke test - launch app and verify it survives startup
+      run: |
+        dotnet publish Source/COMPASS.macOS/COMPASS.macOS.csproj --configuration Release --no-restore -o publish/osx-arm64
+        ./publish/osx-arm64/COMPASS &
+        APP_PID=$!
+        sleep 12
+        if ! kill -0 "$APP_PID" 2>/dev/null; then
+          echo "::error::COMPASS terminated within 12s of launch - likely crashed during startup"
+          exit 1
+        fi
+        echo "COMPASS was still running after 12s, startup succeeded"
+
+    - name: Stop smoke test app
+      if: always()
+      run: pkill -f "publish/osx-arm64/COMPASS" || true
+
+    - name: Verify native OpenCv library matches the target architecture
+      run: file -L publish/osx-arm64/libOpenCvSharpExtern.dylib | grep -q "arm64"
+
+    - name: Upload Log Artifact
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: log-file-macos
+        path: ~/Library/Application Support/info.compassapp.COMPASS/logs
