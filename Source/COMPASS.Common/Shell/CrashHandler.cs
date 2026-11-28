@@ -9,7 +9,6 @@ using COMPASS.Infra.DependencyInjection;
 using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Infra.Notifications;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using COMPASS.Common.Domain;
 
@@ -81,7 +80,7 @@ public static class CrashHandler
         //Restart app with exception as argument
         var currentExecutablePath = Environment.ProcessPath;
         string[] args = [$"--{CmdLineArgumentService.CMD_ARG_NotifyCrashed}", $"\"{ex}\""];
-        if (currentExecutablePath != null) Process.Start(currentExecutablePath, args);
+        if (currentExecutablePath != null) ProcessLauncher.StartDetached(currentExecutablePath, args);
 
         FlushLogs();
         Environment.Exit(1);
@@ -173,7 +172,7 @@ public static class CrashHandler
         if (crashNotification.IsOptionSelected(RestartOptionId))
         {
             var currentExecutablePath = Environment.ProcessPath;
-            if (currentExecutablePath != null) Process.Start(currentExecutablePath);
+            if (currentExecutablePath != null) ProcessLauncher.StartDetached(currentExecutablePath, []);
         }
         
         //Close window from main thread

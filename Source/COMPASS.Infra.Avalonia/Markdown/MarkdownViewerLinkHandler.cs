@@ -1,5 +1,5 @@
+using COMPASS.Infra.IO;
 using MarkView.Avalonia;
-using System.Diagnostics;
 
 namespace COMPASS.Infra.Avalonia.Markdown
 {
@@ -20,10 +20,7 @@ namespace COMPASS.Infra.Avalonia.Markdown
 
             MarkdownViewer.LinkClickedEvent.AddClassHandler<MarkdownViewer>((_, e) =>
             {
-                if (Uri.TryCreate(e.Url, UriKind.Absolute, out Uri? linkUrl))
-                {
-                    Process.Start(new ProcessStartInfo(linkUrl.AbsoluteUri) { UseShellExecute = true });
-                }
+                ProcessLauncher.TryOpenUrl(e.Url);
             });
         }
     }

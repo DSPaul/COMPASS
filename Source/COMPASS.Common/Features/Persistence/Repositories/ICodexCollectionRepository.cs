@@ -13,7 +13,7 @@ namespace COMPASS.Common.Features.Persistence.Repositories
         #region Read
         IList<CodexCollection> GetAllCollections();
         
-        int Load(CodexCollection collection);
+        CollectionLoadResult Load(CodexCollection collection);
         void Unload(CodexCollection collection);
         bool LoadCodices(CodexCollection collection);
         bool LoadTags(CodexCollection collection);

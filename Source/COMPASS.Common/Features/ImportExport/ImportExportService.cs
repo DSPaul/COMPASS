@@ -184,7 +184,11 @@ public class ImportExportService(
             //Load collection once
             CodexCollection collection = new CodexCollection(identifier);
             var xmlservice = repositories[StorageStrategy.Xml];
-            xmlservice.Load(collection);
+            CollectionLoadResult loadResult = xmlservice.Load(collection);
+            if (loadResult is CollectionLoadFailed loadFailed)
+            {
+                logger.Warn($"Loaded {identifier} from {satchelPath} with unreadable save files. {loadFailed.Message}");
+            }
 
             //Image paths need to be updated to point to the dir where the files where extracted
             foreach(var codex in collection.AllCodices)

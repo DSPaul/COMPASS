@@ -77,22 +77,19 @@ namespace COMPASS.Common.Features.Codices
         {
             if (toOpen is null) return false;
             if (!toOpen.Sources.HasOfflineSource()) return false;
-            try
+
+            if (ProcessLauncher.TryOpenWithShell(toOpen.Sources.Path, logger))
             {
-                Process.Start(new ProcessStartInfo(toOpen.Sources.Path) { UseShellExecute = true });
                 toOpen.LastOpened = DateTime.Now;
                 toOpen.OpenedCount++;
                 logger.Info($"Opened {toOpen.Sources.Path}");
                 return true;
             }
-            catch (Exception ex)
-            {
-                logger.Warn($"Failed to open {toOpen.Sources.Path}", ex);
 
-                var fileNotFoundVM = fileNotFoundViewModelFactory.Value.Create(toOpen);
-                await WindowManager.OpenModal(fileNotFoundVM);
-                return fileNotFoundVM.FixedAndOpenedCodex;
-            }
+            //The local file is most likely gone, so offer to point the item at one that exists
+            var fileNotFoundVM = fileNotFoundViewModelFactory.Value.Create(toOpen);
+            await WindowManager.OpenModal(fileNotFoundVM);
+            return fileNotFoundVM.FixedAndOpenedCodex;
         }
         public bool CanOpenCodexLocally(Codex? toOpen)
         {
@@ -128,19 +125,12 @@ namespace COMPASS.Common.Features.Codices
                 return false;
             }
 
-            try
-            {
-                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
-                toOpen.LastOpened = DateTime.Now;
-                toOpen.OpenedCount++;
-                logger.Info($"Opened {url}");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                logger.Error($"Failed to open {url}", ex);
-                return false;
-            }
+            if (!ProcessLauncher.TryOpenUrl(url, logger)) return false;
+
+            toOpen.LastOpened = DateTime.Now;
+            toOpen.OpenedCount++;
+            logger.Info($"Opened {url}");
+            return true;
         }
         public bool CanOpenCodexOnline([NotNullWhen(true)]Codex? toOpen)
         {

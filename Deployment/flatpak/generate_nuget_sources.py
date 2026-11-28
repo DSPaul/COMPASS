@@ -21,6 +21,7 @@ import gzip
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -31,6 +32,14 @@ MANIFEST = Path(__file__).parent / "info.compassapp.COMPASS.yaml"
 OUTPUT = Path(__file__).parent / "nuget-sources.json"
 RUNTIME_VERSION_OUTPUT = Path(__file__).parent / "dotnet-runtime-version.txt"
 DEST_DIR = "nuget-sources"
+
+# Flathub SDK extension that ships the SDK used to build the Flatpak. Keep this in step with the
+# sdk-extensions entry in the manifest when the app moves to a newer .NET.
+DOTNET_EXTENSION_ID = "org.freedesktop.Sdk.Extension.dotnet11"
+
+# AppStream metadata file suffixes the extension repo may use: newer extensions publish a
+# metainfo.xml, older ones an appdata.xml.
+EXTENSION_METADATA_SUFFIXES = ("metainfo.xml", "appdata.xml")
 
 # Global NuGet packages cache location
 NUGET_CACHE = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget" / "packages"))
@@ -65,7 +74,7 @@ def _fetch_json(url: str) -> dict:
 
 
 def _resolve_dotnet_runtime_version() -> str:
-    """Read the .NET version shipped by the Flatpak SDK extension from its appdata.xml."""
+    """Read the .NET version shipped by the Flatpak SDK extension from its AppStream metadata."""
     # Read the top-level scalar without introducing a YAML package dependency.
     runtime_lines = [
         line for line in MANIFEST.read_text(encoding="utf-8").splitlines()
@@ -80,17 +89,27 @@ def _resolve_dotnet_runtime_version() -> str:
     if match is None:
         raise RuntimeError(f"Expected runtime-version in YY.MM format in {MANIFEST}")
     runtime_branch = match.group(2)
-    appdata_url = (
-        "https://raw.githubusercontent.com/flathub/org.freedesktop.Sdk.Extension.dotnet10"
-        f"/refs/heads/branch/{runtime_branch}/org.freedesktop.Sdk.Extension.dotnet10.appdata.xml"
+
+    for metadata_suffix in EXTENSION_METADATA_SUFFIXES:
+        metadata_url = (
+            f"https://raw.githubusercontent.com/flathub/{DOTNET_EXTENSION_ID}"
+            f"/refs/heads/branch/{runtime_branch}/{DOTNET_EXTENSION_ID}.{metadata_suffix}"
+        )
+        try:
+            with urllib.request.urlopen(metadata_url, timeout=30) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError:
+            continue
+
+        root = ET.fromstring(raw)
+        first_release = root.find("./releases/release")
+        if first_release is None:
+            raise RuntimeError(f"No release entries found in {metadata_url}")
+        return first_release.attrib["version"]
+
+    raise RuntimeError(
+        f"Could not find the AppStream metadata of {DOTNET_EXTENSION_ID} on branch {runtime_branch}"
     )
-    with urllib.request.urlopen(appdata_url, timeout=30) as resp:
-        raw = resp.read()
-    root = ET.fromstring(raw)
-    first_release = root.find("./releases/release")
-    if first_release is None:
-        raise RuntimeError("No release entries found in Flatpak SDK extension appdata.xml")
-    return first_release.attrib["version"]
 
 
 def _fetch_entry_from_nuget(name: str, version: str) -> dict | None:

@@ -88,31 +88,29 @@ namespace COMPASS.Common.Features.Persistence.Repositories
         #region Load Data From File
 
         /// <summary>
-        /// Loads the collection and unless MakeStartupCollection, sets it as the new default to load on startup
+        /// Loads all the save files of the collection and reports which of them could not be read.
         /// </summary>
-        /// <returns>int that gives status: 0 for success, -1 for failed tags, -2 for failed codices, -4 for failed info, or combination of those</returns>
-        public int Load(CodexCollection collection)
+        public CollectionLoadResult Load(CodexCollection collection)
         {
-            int result = 0;
-            bool loadedTags = LoadTags(collection);
-            bool loadedCodices = LoadCodices(collection);
-            bool loadedInfo = LoadInfo(collection);
-            if (!loadedTags)
+            CollectionLoadFailure corruptedFiles = CollectionLoadFailure.None;
+            if (!LoadTags(collection))
             {
-                result -= 1;
+                corruptedFiles |= CollectionLoadFailure.Tags;
             }
 
-            if (!loadedCodices)
+            if (!LoadCodices(collection))
             {
-                result -= 2;
+                corruptedFiles |= CollectionLoadFailure.Codices;
             }
 
-            if (!loadedInfo)
+            if (!LoadInfo(collection))
             {
-                result -= 4;
+                corruptedFiles |= CollectionLoadFailure.Info;
             }
 
-            return result;
+            if (corruptedFiles == CollectionLoadFailure.None) return new CollectionLoaded();
+
+            return new CollectionLoadFailed(corruptedFiles);
         }
 
         public void Unload(CodexCollection collection)

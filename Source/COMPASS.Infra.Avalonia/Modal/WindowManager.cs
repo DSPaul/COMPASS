@@ -28,7 +28,7 @@ public static class WindowManager
         }
     } = null!;
 
-    public static Window ActiveWindow => (global::Avalonia.Application.Current!.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)!.Windows.FirstOrDefault(w => w.IsActive) ?? MainWindow;
+    public static Window ActiveWindow => (global::Avalonia.Application.Current!.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.FirstOrDefault(w => w.IsActive) ?? MainWindow;
     
     public static async Task OpenModal(IModalViewModel modalViewModel)
     {

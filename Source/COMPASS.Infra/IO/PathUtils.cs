@@ -17,6 +17,38 @@ public static class PathUtils
         : StringComparer.Ordinal;
 
     /// <summary>
+    /// Full path of the first file named <paramref name="executableName"/> found in one of the
+    /// PATH directories, or null when no directory has it. Used instead of shelling out to
+    /// "which" when we need to know whether a program is installed.
+    /// </summary>
+    public static string? FindExecutableOnPath(string executableName)
+    {
+        if (string.IsNullOrWhiteSpace(executableName)) return null;
+
+        string? searchPath = Environment.GetEnvironmentVariable("PATH");
+        if (string.IsNullOrEmpty(searchPath)) return null;
+
+        string[] searchDirectories = searchPath.Split(
+            Path.PathSeparator,
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        foreach (string searchDirectory in searchDirectories)
+        {
+            try
+            {
+                string candidatePath = Path.Combine(searchDirectory, executableName);
+                if (File.Exists(candidatePath)) return candidatePath;
+            }
+            catch (ArgumentException)
+            {
+                //A malformed PATH entry is not worth failing the search over
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Canonical form for comparison: absolute, native separators, no trailing
     /// separator (except roots), ".." resolved. Never throws: falls back to a
     /// lightly trimmed input for paths GetFullPath rejects.

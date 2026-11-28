@@ -1,9 +1,9 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using COMPASS.Infra.Application;
 using COMPASS.Infra.DependencyInjection;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Infra.Notifications;
-using System.Diagnostics;
 using System.Reflection;
 
 namespace COMPASS.Infra.Avalonia.Application;
@@ -34,7 +34,7 @@ internal class ApplicationService : IApplicationService
         }
         
         var args = keepArgs ? Environment.GetCommandLineArgs().Skip(1) : []; //first arg is execution path
-        Process.Start(currentExecutablePath, args);
+        ProcessLauncher.StartDetached(currentExecutablePath, args);
         Shutdown();
     }
 

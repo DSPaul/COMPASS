@@ -21,7 +21,7 @@ namespace COMPASS.Common.Features.Persistence.Repositories
 
         #region Load Data From File
 
-        public int Load(CodexCollection collection) => 0;
+        public CollectionLoadResult Load(CodexCollection collection) => new CollectionLoaded();
 
         public void Unload(CodexCollection collection)
         {

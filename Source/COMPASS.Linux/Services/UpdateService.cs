@@ -6,7 +6,6 @@ using COMPASS.Infra.Notifications;
 using COMPASS.Infra.Preferences;
 using COMPASS.Infra.Updates;
 using COMPASS.Infra.Web;
-using System.Diagnostics;
 using COMPASS.Common.Domain;
 
 namespace COMPASS.Linux.Services
@@ -40,11 +39,11 @@ namespace COMPASS.Linux.Services
                 CancelText = "Close"
             };
 
-            await notificationService.ShowDialog(notification).ConfigureAwait(false);
+            await NotificationService.ShowDialog(notification).ConfigureAwait(false);
 
             if (notification.Result == NotificationAction.Confirm)
             {
-                Process.Start(new ProcessStartInfo(FLATHUB_URL) { UseShellExecute = true });
+                ProcessLauncher.TryOpenUrl(FLATHUB_URL, Logger);
             }
         }
     }

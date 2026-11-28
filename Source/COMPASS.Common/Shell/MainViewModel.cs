@@ -6,12 +6,12 @@ using COMPASS.Common.Features.Settings;
 using COMPASS.Infra.Application;
 using COMPASS.Infra.Avalonia.Application;
 using COMPASS.Infra.Avalonia.Modal;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
 using COMPASS.Infra.Progress;
 using COMPASS.Infra.Updates;
 using COMPASS.Infra.Web;
 using Material.Icons;
-using System.Diagnostics;
 using System.Runtime.InteropServices;
 using COMPASS.Infra.Avalonia.Validation;
 using COMPASS.Common.Features.Tabs;
@@ -149,14 +149,14 @@ namespace COMPASS.Common.Shell
         public RelayCommand<string> NavigateToCommand => field ??= new(url =>
         {
             if (string.IsNullOrEmpty(url)) return;
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            ProcessLauncher.TryOpenUrl(url, _logger);
         });
 
         public RelayCommand NavigateToLinkTree => field ??= new(()
-            => Process.Start(new ProcessStartInfo(@"https://linktr.ee/compassapp") { UseShellExecute = true }));
+            => ProcessLauncher.TryOpenUrl("https://linktr.ee/compassapp", _logger));
 
         public RelayCommand NavigateToKofi => field ??= new(()
-            => Process.Start(new ProcessStartInfo(@"https://ko-fi.com/pauldesmul") { UseShellExecute = true }));
+            => ProcessLauncher.TryOpenUrl("https://ko-fi.com/pauldesmul", _logger));
         
         #endregion
     }

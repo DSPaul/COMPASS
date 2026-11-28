@@ -1,85 +1,66 @@
 using COMPASS.Infra.Avalonia.Files;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
-using System.Diagnostics;
 
 namespace COMPASS.Linux.Services;
 
-public class IOService(IFilesService filesService, ILogger logger) : IOServiceBase(filesService, logger)
+public class IOService : IOServiceBase
 {
+    private readonly ILogger _logger;
+
+    public IOService(IFilesService filesService, ILogger logger) : base(filesService, logger)
+    {
+        _logger = logger;
+    }
+
     public override void ShowInExplorer(string filePath)
     {
         if (!Path.Exists(filePath))
         {
             throw new FileNotFoundException("File not found", filePath);
         }
-        
-        var directory = Path.GetDirectoryName(filePath);
+
+        string? directory = Path.GetDirectoryName(filePath);
 
         // Try common Linux file managers in order of preference
-        var attempts = new[]
-        {
+        List<(string Command, string[] Arguments)> fileManagerAttempts =
+        [
             // Nautilus (GNOME) - has good select support
-            ("nautilus", $"--select \"{filePath}\""),
-        
+            ("nautilus", ["--select", filePath]),
+
             // Dolphin (KDE) - select support
-            ("dolphin", $"--select \"{filePath}\""),
-        
+            ("dolphin", ["--select", filePath]),
+
             // Nemo (Cinnamon) - select support
-            ("nemo", $"\"{filePath}\""),
-        
+            ("nemo", [filePath]),
+
             // Try just opening the directory with various managers
-            ("nautilus", $"\"{directory}\""),
-            ("dolphin", $"\"{directory}\""),
-            ("nemo", $"\"{directory}\""),
-            ("thunar", $"\"{directory}\""),
-            ("pcmanfm", $"\"{directory}\""),
-            ("caja", $"\"{directory}\""),
-        
+            ("nautilus", [directory ?? string.Empty]),
+            ("dolphin", [directory ?? string.Empty]),
+            ("nemo", [directory ?? string.Empty]),
+            ("thunar", [directory ?? string.Empty]),
+            ("pcmanfm", [directory ?? string.Empty]),
+            ("caja", [directory ?? string.Empty]),
+
             // Final fallback: xdg-open
-            ("xdg-open", $"\"{directory}\"")
-        };
+            ("xdg-open", [directory ?? string.Empty])
+        ];
 
-        foreach (var (command, args) in attempts)
+        foreach ((string command, string[] arguments) in fileManagerAttempts)
         {
-            if (IsCommandAvailable(command))
+            string? executablePath = PathUtils.FindExecutableOnPath(command);
+            if (executablePath is null) continue;
+
+            try
             {
-                try
-                {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = command,
-                        Arguments = args,
-                        UseShellExecute = true
-                    });
-                    return;
-                }
-                catch
-                {
-                    // Try next option
-                }
+                // The file manager keeps running long after COMPASS hands over
+                ProcessLauncher.StartDetached(executablePath, arguments);
+                return;
             }
-        }
-    }
-
-    private static bool IsCommandAvailable(string command)
-    {
-        try
-        {
-            var process = Process.Start(new ProcessStartInfo
+            catch (Exception ex)
             {
-                FileName = "which",
-                Arguments = command,
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            });
-        
-            process?.WaitForExit();
-            return process?.ExitCode == 0;
-        }
-        catch
-        {
-            return false;
+                _logger.Debug($"Could not hand {filePath} over to {command}, trying the next file manager", ex);
+            }
         }
     }
 }

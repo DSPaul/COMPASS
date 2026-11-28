@@ -121,26 +121,21 @@ public class CodexCollectionVM : ModelViewModelBase<CodexCollection>
             return handle;
         }
             
-        int loadResult = _repo.Load(Collection);
-        if (loadResult == 0) //0 means success
+        CollectionLoadResult loadResult = _repo.Load(Collection);
+        switch (loadResult)
         {
-            Owners.Add(handle);
-            return handle;
+            case CollectionLoaded:
+                Owners.Add(handle);
+                return handle;
+            case CollectionLoadFailed loadFailed:
+                Notification error = new("Failed to Load Collection", $"Could not load {Collection.Name}. \n{loadFailed.Message}", Severity.Error);
+                _notificationService.Notify(error);
+                return null;
+            default:
+                //A default union carries no value, so treat it as a load that never reported anything
+                _logger.Warn($"Loading {Collection.Name} produced no result");
+                return null;
         }
-        else if (loadResult < 0)
-        {
-            string msg = loadResult switch
-            {
-                -1 => "The save file for the Tags seems to be corrupted and could not be read.",
-                -2 => "The save file with all items seems to be corrupted and could not be read.",
-                -3 => "Both the save files with tags and items seem to be corrupted and could not be read.",
-                _ => ""
-            };
-            Notification error = new("Failed to Load Collection", $"Could not load {Collection.Name}. \n" + msg, Severity.Error);
-            _notificationService.Notify(error);
-        }
-        
-        return null;
     }
 
     public void Unload(CollectionHandle handle)

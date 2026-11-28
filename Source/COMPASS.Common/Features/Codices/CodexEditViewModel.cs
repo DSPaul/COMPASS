@@ -14,7 +14,6 @@ using COMPASS.Infra.DependencyInjection;
 using COMPASS.Infra.IO;
 using COMPASS.Infra.Preferences;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using COMPASS.Common.Domain;
 using COMPASS.Common.Features.Tabs;
 
@@ -148,7 +147,7 @@ namespace COMPASS.Common.Features.Codices
         private void BrowseISBN()
         {
             string url = $"https://openlibrary.org/search?q={WorkingCopy.Sources.ISBN}&mode=everything";
-            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            ProcessLauncher.TryOpenUrl(url);
         }
 
         private RelayCommand? _tagCheckCommand;

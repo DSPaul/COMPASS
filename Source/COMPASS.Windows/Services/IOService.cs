@@ -1,6 +1,6 @@
 using COMPASS.Infra.Avalonia.Files;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
-using System.Diagnostics;
 
 namespace COMPASS.Windows.Services;
 
@@ -13,11 +13,8 @@ public class IOService(IFilesService filesService, ILogger logger) : IOServiceBa
             throw new FileNotFoundException("File not found", filePath);
         }
 
-        ProcessStartInfo startInfo = new()
-        {
-            Arguments = $"/select,\"{filePath}\"",
-            FileName = "explorer.exe"
-        };
-        Process.Start(startInfo);
+        // Explorer hands the request to the already running shell and exits, so there is no
+        // process worth keeping a handle on
+        ProcessLauncher.StartDetached("explorer.exe", [$"/select,\"{filePath}\""]);
     }
 }

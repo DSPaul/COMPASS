@@ -7,7 +7,6 @@ using COMPASS.Infra.Preferences;
 using COMPASS.Infra.Resilience;
 using COMPASS.Infra.Web;
 using NuGet.Versioning;
-using System.Diagnostics;
 
 namespace COMPASS.Infra.Updates
 {
@@ -21,6 +20,10 @@ namespace COMPASS.Infra.Updates
         IWebService webService) : IUpdateService
     {
         protected abstract string RepoName { get; }
+
+        //Expose these services to subclasses for use in their implementations of HandleUpdate
+        protected ILogger Logger { get; } = logger;
+        protected INotificationService NotificationService { get; } = notificationService;
 
         #region IUpdateService Implementation
 
@@ -88,7 +91,7 @@ namespace COMPASS.Infra.Updates
                 Details = changelog
             };
 
-            await notificationService.ShowDialog(notification).ConfigureAwait(false);
+            await NotificationService.ShowDialog(notification).ConfigureAwait(false);
             foreach(var update in updates)
             {
                 notifiedUpdates.Add(update.Version.ToString());
@@ -138,7 +141,7 @@ namespace COMPASS.Infra.Updates
             }
             catch (Exception ex)
             {
-                logger.Error($"Failed to download asset {asset.AssetName}", ex);
+                Logger.Error($"Failed to download asset {asset.AssetName}", ex);
                 return false;
             }
 
@@ -151,14 +154,9 @@ namespace COMPASS.Infra.Updates
             string? downloadPath = await AssureAssetDownloaded(asset);
             if (File.Exists(downloadPath))
             {
-                //Start update executable
-                var startInfo = new ProcessStartInfo
-                {
-                    FileName = downloadPath,
-                    Arguments = string.Join(" ", args),
-                    UseShellExecute = true
-                };
-                Process.Start(startInfo);
+                //Use shell execution so Windows can show the UAC prompt for the installer,
+                //then release the process handle before shutting down COMPASS.
+                ProcessLauncher.StartWithShell(downloadPath, args);
                 applicationService.Shutdown();
             }
             else
@@ -168,7 +166,7 @@ namespace COMPASS.Infra.Updates
                     $"Failed to download the update {asset.AssetName}. Please try again later.",
                     Severity.Error,
                     NotificationAction.Confirm);
-                notificationService.Notify(notification);
+                NotificationService.Notify(notification);
             }
         }
     }
