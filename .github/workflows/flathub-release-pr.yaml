@@ -1,0 +1,57 @@
+name: Open Flathub update PR
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  update-flathub-manifest:
+    name: Update Flathub manifest for release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out Flathub manifest repository
+        uses: actions/checkout@v6
+        with:
+          repository: flathub/info.compassapp.compass
+          ref: master
+          path: flathub
+
+      - name: Check out released COMPASS source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          path: compass
+
+      - name: Resolve release commit
+        id: release
+        run: echo "commit=$(git -C compass rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Update Flathub manifest
+        env:
+          FLATHUB_MANIFEST_PATH: flathub/info.compassapp.COMPASS.yaml
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_COMMIT: ${{ steps.release.outputs.commit }}
+        run: python3 compass/Deployment/flatpak/update_manifest.py
+
+      # Create DSPaul/info.compassapp.compass as a fork and use a classic PAT with repo scope.
+      # The token only needs write access to the fork; GitHub allows it to open the PR upstream.
+      - name: Open or update Flathub pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          path: flathub
+          token: ${{ secrets.FLATHUB_PR_TOKEN }}
+          push-to-fork: DSPaul/info.compassapp.compass
+          base: master
+          branch: automated/update-compass-release
+          delete-branch: true
+          title: Update COMPASS to ${{ github.event.release.tag_name }}
+          commit-message: Update COMPASS to ${{ github.event.release.tag_name }}
+          body: |
+            Update the COMPASS source tag and commit to the published release.
+
+            - Release: ${{ github.event.release.tag_name }}
+            - Commit: ${{ steps.release.outputs.commit }}
