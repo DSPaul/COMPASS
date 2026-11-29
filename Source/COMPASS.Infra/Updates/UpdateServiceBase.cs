@@ -24,6 +24,7 @@ namespace COMPASS.Infra.Updates
         //Expose these services to subclasses for use in their implementations of HandleUpdate
         protected ILogger Logger { get; } = logger;
         protected INotificationService NotificationService { get; } = notificationService;
+        protected IApplicationService ApplicationService { get; } = applicationService;
 
         #region IUpdateService Implementation
 
@@ -33,7 +34,7 @@ namespace COMPASS.Infra.Updates
         {
             var releases = await gitHubApiClient.GetReleasesAsync(RepoName).ConfigureAwait(false);
 
-            SemanticVersion currentVersion = SemanticVersion.Parse(applicationService.Version);
+            SemanticVersion currentVersion = SemanticVersion.Parse(ApplicationService.Version);
 
             List<Update> updates = [];
 
@@ -157,7 +158,7 @@ namespace COMPASS.Infra.Updates
                 //Use shell execution so Windows can show the UAC prompt for the installer,
                 //then release the process handle before shutting down COMPASS.
                 ProcessLauncher.StartWithShell(downloadPath, args);
-                applicationService.Shutdown();
+                ApplicationService.Shutdown();
             }
             else
             {

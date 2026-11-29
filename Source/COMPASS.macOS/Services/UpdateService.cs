@@ -50,7 +50,7 @@ namespace COMPASS.macOS.Services
             string? currentBundlePath = GetRunningAppBundlePath();
             if (currentBundlePath == null || !CanReplaceBundle(currentBundlePath))
             {
-                logger.Info($"COMPASS can't update itself from {currentBundlePath ?? Environment.ProcessPath}, pointing the user to the release page");
+                Logger.Info($"COMPASS can't update itself from {currentBundlePath ?? Environment.ProcessPath}, pointing the user to the release page");
                 await ShowManualUpdateDialog(update, "COMPASS can't update itself from the location it was started from.");
                 return;
             }
@@ -59,7 +59,7 @@ namespace COMPASS.macOS.Services
             bool downloaded = await AssureUpdateDownloaded(update);
             if (updateZipAsset == null || !downloaded)
             {
-                logger.Warn($"No update zip available for v{update.Version}, pointing the user to the release page");
+                Logger.Warn($"No update zip available for v{update.Version}, pointing the user to the release page");
                 await ShowManualUpdateDialog(update, "The update could not be downloaded.");
                 return;
             }
@@ -81,7 +81,7 @@ namespace COMPASS.macOS.Services
             }
             catch (Exception ex)
             {
-                logger.Error($"Failed to prepare the update to v{update.Version}", ex);
+                Logger.Error($"Failed to prepare the update to v{update.Version}", ex);
                 await ShowManualUpdateDialog(update, "The downloaded update could not be verified.");
                 return;
             }
@@ -89,8 +89,8 @@ namespace COMPASS.macOS.Services
             string backupBundlePath = Path.Combine(extractionDirectory, "COMPASS.backup.app");
             StartSwapScript(currentBundlePath, newBundlePath, backupBundlePath);
 
-            logger.Info($"Updating to v{update.Version}, restarting COMPASS");
-            await Dispatcher.UIThread.InvokeAsync(applicationService.Shutdown);
+            Logger.Info($"Updating to v{update.Version}, restarting COMPASS");
+            await Dispatcher.UIThread.InvokeAsync(ApplicationService.Shutdown);
         }
 
         private ReleaseAsset? GetUpdateZipAsset(Update update)
@@ -140,21 +140,17 @@ namespace COMPASS.macOS.Services
             }
         }
 
-        private void StartSwapScript(string currentBundlePath, string newBundlePath, string backupBundlePath)
+        private static void StartSwapScript(string currentBundlePath, string newBundlePath, string backupBundlePath)
         {
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = "/bin/sh",
-                UseShellExecute = false,
-            };
-            startInfo.ArgumentList.Add("-c");
-            startInfo.ArgumentList.Add(ReadSwapBundleScript());
-            startInfo.ArgumentList.Add("compass-update"); // $0 of the script
-            startInfo.ArgumentList.Add(Environment.ProcessId.ToString());
-            startInfo.ArgumentList.Add(currentBundlePath);
-            startInfo.ArgumentList.Add(newBundlePath);
-            startInfo.ArgumentList.Add(backupBundlePath);
-            Process.Start(startInfo);
+            ProcessLauncher.StartDetached("/bin/sh",
+            [
+                "-c", ReadSwapBundleScript(),
+                "compass-update", // $0 of the script
+                Environment.ProcessId.ToString(),
+                currentBundlePath,
+                newBundlePath,
+                backupBundlePath,
+            ]);
         }
 
         private static string ReadSwapBundleScript()
@@ -201,11 +197,11 @@ namespace COMPASS.macOS.Services
                 CancelText = "Close"
             };
 
-            await notificationService.ShowDialog(notification).ConfigureAwait(false);
+            await NotificationService.ShowDialog(notification).ConfigureAwait(false);
 
-            if (notification.Result == NotificationAction.Confirm && !string.IsNullOrEmpty(update.ReleaseUrl))
+            if (notification.Result == NotificationAction.Confirm)
             {
-                Process.Start(new ProcessStartInfo(update.ReleaseUrl) { UseShellExecute = true });
+                ProcessLauncher.TryOpenUrl(update.ReleaseUrl, Logger);
             }
         }
     }

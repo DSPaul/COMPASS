@@ -11,13 +11,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
     <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
-    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.157.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.158.0" />
     <!-- Both are referenced unconditionally to keep the lock file identical for every RID;
          each only ships runtimes/<rid>/native, so publish picks the one matching the target RID. -->
-    <PackageReference Include="OpenCvSharp5.runtime.osx.arm64" Version="5.1.0.20261115" />
-    <PackageReference Include="OpenCvSharp5.runtime.osx.x64" Version="5.1.0.20261115" />
+    <PackageReference Include="OpenCvSharp5.runtime.osx.arm64" Version="5.1.0.20261125" />
+    <PackageReference Include="OpenCvSharp5.runtime.osx.x64" Version="5.1.0.20261125" />
   </ItemGroup>
 
   <ItemGroup>

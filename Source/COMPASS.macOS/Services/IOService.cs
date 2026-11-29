@@ -1,6 +1,6 @@
 using COMPASS.Infra.Avalonia.Files;
+using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
-using System.Diagnostics;
 
 namespace COMPASS.macOS.Services;
 
@@ -14,13 +14,6 @@ public class IOService(IFilesService filesService, ILogger logger) : IOServiceBa
         }
 
         // 'open -R' reveals the item in Finder and selects it
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = "open",
-            UseShellExecute = false,
-        };
-        startInfo.ArgumentList.Add("-R");
-        startInfo.ArgumentList.Add(filePath);
-        Process.Start(startInfo);
+        ProcessLauncher.StartDetached("open", ["-R", filePath]);
     }
 }
