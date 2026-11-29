@@ -44,6 +44,9 @@
             <TextBlock Text="No capture devices found. Try connecting a webcam, and refreshing the capture device list."
                        TextWrapping="Wrap" TextAlignment="Center"
 				       IsVisible="{Binding !DeviceDescriptors.Count}"/>
+            <TextBlock Text="{Binding CaptureErrorMessage}"
+                       TextWrapping="Wrap" TextAlignment="Center"
+                       IsVisible="{Binding CaptureErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 			<siv:SKImageView
                 Source="{Binding CurrentFrame}"
                 Stretch="Uniform" >

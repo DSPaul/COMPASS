@@ -11,6 +11,7 @@ namespace COMPASS.Infra.Avalonia.Camera
     {
         private readonly ICameraService _cameraService;
         private CaptureDevice? _activeDevice;
+        private bool _isApplyingFallbackCharacteristic;
 
         public VideoCaptureViewModel(ICameraService cameraService)
         {
@@ -42,7 +43,7 @@ namespace COMPASS.Infra.Avalonia.Camera
             get;
             set
             {
-                if(SetProperty(ref field, value))
+                if(SetProperty(ref field, value) && !_isApplyingFallbackCharacteristic)
                 {
                     //Fire and forget
                     _ = OnCharacteristicChanged();
@@ -59,6 +60,12 @@ namespace COMPASS.Infra.Avalonia.Camera
                 field = null;
                 SetProperty(ref field, value);
             }
+        }
+
+        public string? CaptureErrorMessage
+        {
+            get;
+            private set => SetProperty(ref field, value);
         }
 
         #endregion
@@ -98,11 +105,45 @@ namespace COMPASS.Infra.Avalonia.Camera
         private async Task OnCharacteristicChanged()
         {
             await StopCapture();
+            CaptureErrorMessage = null;
 
-            if (SelectedDescriptor != null && SelectedCharacteristic != null)
+            CaptureDeviceDescriptor? descriptor = SelectedDescriptor;
+            VideoCharacteristics? requestedCharacteristic = SelectedCharacteristic;
+            if (descriptor == null || requestedCharacteristic == null)
             {
-                _activeDevice = await _cameraService.StartCapture(SelectedDescriptor, SelectedCharacteristic, OnFrameCaptured);
+                return;
             }
+
+            //Some devices/drivers refuse certain video formats, so fall back to the other formats before giving up
+            IEnumerable<VideoCharacteristics> candidateCharacteristics = Characteristics
+                .Where(characteristic => characteristic != requestedCharacteristic)
+                .Prepend(requestedCharacteristic)
+                .ToList();
+
+            Exception? lastException = null;
+            foreach (VideoCharacteristics candidateCharacteristic in candidateCharacteristics)
+            {
+                //Stop if the selection changed while we were trying, a newer attempt is in charge now
+                if (descriptor != SelectedDescriptor) return;
+
+                try
+                {
+                    _activeDevice = await _cameraService.StartCapture(descriptor, candidateCharacteristic, OnFrameCaptured);
+                    if (candidateCharacteristic != requestedCharacteristic)
+                    {
+                        _isApplyingFallbackCharacteristic = true;
+                        SelectedCharacteristic = candidateCharacteristic;
+                        _isApplyingFallbackCharacteristic = false;
+                    }
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    lastException = ex;
+                }
+            }
+
+            CaptureErrorMessage = $"Could not start capture device: {lastException?.Message}";
         }
 
         private async Task StopCapture()
