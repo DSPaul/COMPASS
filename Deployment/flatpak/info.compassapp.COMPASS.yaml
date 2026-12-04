@@ -13,7 +13,6 @@ finish-args:
   - --device=dri
   - --share=network
   - --filesystem=home
-  - --device=all
   - --env=FONTCONFIG_FILE=/app/etc/fonts/compass.conf
 
 build-options:

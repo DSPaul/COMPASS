@@ -183,17 +183,17 @@
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/flashcap/1.13.0/flashcap.1.13.0.nupkg",
-        "sha512": "4182b971627570e26e4f2795c184e8ff4d3ccc23bcc5fe880f988981110c7dff794dcc76b810de58e9fb7540b6719312d3974b266783477c7a9601326be8151c",
+        "url": "https://api.nuget.org/v3-flatcontainer/flashcap/1.14.0/flashcap.1.14.0.nupkg",
+        "sha512": "0bea70c946f03cf2dbad96366442306dd6233e87155ed5fbff7d98b3bc1886bf366b4438a8f28e9d32e1b7b9dd98f9c0f902974936c267899df252adbdf3bbae",
         "dest": "nuget-sources",
-        "dest-filename": "flashcap.1.13.0.nupkg"
+        "dest-filename": "flashcap.1.14.0.nupkg"
     },
     {
         "type": "file",
-        "url": "https://api.nuget.org/v3-flatcontainer/flashcap.core/1.13.0/flashcap.core.1.13.0.nupkg",
-        "sha512": "ad093142e41db3a1a923e8e86a7da14c181c0cca457c6c5b55b83c294747c8d30436c7bfdb9ae7275e2512be0aced40cc33bbf8b3f8ff071903b3b96449b8115",
+        "url": "https://api.nuget.org/v3-flatcontainer/flashcap.core/1.14.0/flashcap.core.1.14.0.nupkg",
+        "sha512": "907ca48de1f8be13ad4d8416d589a5961975384a8a9e7c6f552f4b62170ebdc05af3cd401418ee4ab87b5e01e2fdc23b3a2ece3b98f35b9b2ad4131b9c8fe6ca",
         "dest": "nuget-sources",
-        "dest-filename": "flashcap.core.1.13.0.nupkg"
+        "dest-filename": "flashcap.core.1.14.0.nupkg"
     },
     {
         "type": "file",

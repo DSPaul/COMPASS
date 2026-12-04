@@ -89,12 +89,13 @@ namespace COMPASS.Common.Features.ISBN
             }
         }
 
-        public RelayCommand StartScanningCommand => field ??= new(StartScanning);
-        private void StartScanning()
+        public AsyncRelayCommand StartScanningCommand => field ??= new(StartScanning);
+        private async Task StartScanning()
         {
             ShowWebcam = true;
-            VideoCaptureViewModel ??= _videoCaptureVmFactory.Create();
+            var videoCapture = VideoCaptureViewModel ??= _videoCaptureVmFactory.Create();
             _scanTimer.Start();
+            await videoCapture.RefreshCamerasCommand.ExecuteAsync(null);
         }
 
         public AsyncRelayCommand StopScanningCommand => field ??= new(StopScanning);
@@ -103,9 +104,10 @@ namespace COMPASS.Common.Features.ISBN
             ShowWebcam = false;
             _scanTimer.Stop();
 
-            if(VideoCaptureViewModel != null)
+            if (VideoCaptureViewModel is { } videoCapture)
             {
-                await VideoCaptureViewModel.DisposeAsync();
+                VideoCaptureViewModel = null;
+                await videoCapture.DisposeAsync();
             }
         }
 

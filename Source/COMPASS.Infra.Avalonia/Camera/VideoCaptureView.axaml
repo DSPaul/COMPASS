@@ -41,12 +41,23 @@
                       Background="{StaticResource UIElementBackground}"/>-->
         </Grid>
         <Panel Margin="10">
-            <TextBlock Text="No capture devices found. Try connecting a webcam, and refreshing the capture device list."
-                       TextWrapping="Wrap" TextAlignment="Center"
-				       IsVisible="{Binding !DeviceDescriptors.Count}"/>
-            <TextBlock Text="{Binding CaptureErrorMessage}"
-                       TextWrapping="Wrap" TextAlignment="Center"
-                       IsVisible="{Binding CaptureErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            <StackPanel>
+                <TextBlock Text="Looking for cameras…" TextAlignment="Center"
+                           IsVisible="{Binding RefreshCamerasCommand.IsRunning}"/>
+                <TextBlock Text="No capture devices found. Check that a webcam is connected and camera access is allowed, then refresh."
+                           TextWrapping="Wrap" TextAlignment="Center">
+                    <TextBlock.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="!DeviceDescriptors.Count"/>
+                            <Binding Path="!RefreshCamerasCommand.IsRunning"/>
+                            <Binding Path="CaptureErrorMessage" Converter="{x:Static StringConverters.IsNullOrEmpty}"/>
+                        </MultiBinding>
+                    </TextBlock.IsVisible>
+                </TextBlock>
+                <TextBlock Text="{Binding CaptureErrorMessage}"
+                           TextWrapping="Wrap" TextAlignment="Center"
+                           IsVisible="{Binding CaptureErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+            </StackPanel>
 			<siv:SKImageView
                 Source="{Binding CurrentFrame}"
                 Stretch="Uniform" >

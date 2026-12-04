@@ -231,16 +231,16 @@
       },
       "FlashCap": {
         "type": "Transitive",
-        "resolved": "1.13.0",
-        "contentHash": "JWQfmGqo7mNxXxaWRemSbdmUGQ995ykjVvdKKJt91aPdKaQjUxCspWGtutmh6m3mUwjQiMJGUp8W+AvPq4SEjQ==",
+        "resolved": "1.14.0",
+        "contentHash": "ijT7QZwwJY3Nd60fazG+wTn/lMWY5Grs0uadxpMgFb/hZHPoyAVBVWzJx6rlbD49lKXfT4Xqm9Y/Vb/SvNt9Sw==",
         "dependencies": {
-          "FlashCap.Core": "1.13.0"
+          "FlashCap.Core": "1.14.0"
         }
       },
       "FlashCap.Core": {
         "type": "Transitive",
-        "resolved": "1.13.0",
-        "contentHash": "BwlGr96lEib6nwdhgADjdFAaMFd1+aFmZZT1V2xxjRwRKuLbww/UsH3uFaNPWe9r5qgnR/L2/KDnma+jvMd+Fg=="
+        "resolved": "1.14.0",
+        "contentHash": "8OYI+Jy6wjeS2g0YgvjioJVycxUUGgOytiYW530I8tp3G+reUT4DzjJRvp3G/JCgz/VPkdWhfXBPzddUTJpN3w=="
       },
       "Fody": {
         "type": "Transitive",
@@ -645,7 +645,7 @@
           "AvaloniaUI.DiagnosticsSupport": "[2.2.3, )",
           "COMPASS.Infra": "[2.0.3, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "FlashCap": "[1.13.0, )",
+          "FlashCap": "[1.14.0, )",
           "MarkView.Avalonia": "[12.4.1, )",
           "Material.Icons.Avalonia": "[3.0.2, )",
           "OpenCvSharp5": "[5.1.0.20261125, )",
