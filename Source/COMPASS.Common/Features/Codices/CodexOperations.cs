@@ -253,18 +253,18 @@ namespace COMPASS.Common.Features.Codices
         //Show in Explorer
         public void ShowInExplorer(Codex? toShow)
         {
-            string? filePath = toShow?.Sources.File?.RealPath;
+            if (toShow is null || !toShow.Sources.HasOfflineSource()) return;
 
-            if (string.IsNullOrEmpty(filePath)) return;
+            FileSnapshot file = toShow.Sources.File;
 
             try
             {
-               ioService.ShowInExplorer(filePath);
+                ioService.ShowInExplorer(file.AccessPath);
             }
             catch (FileNotFoundException ex)
             {
-                logger.Debug($"Showing {filePath} in explorer failed", ex);
-                notificationService.Notify(new Notification("Path not found", $"{filePath} could not be found", Severity.Warning));
+                logger.Debug($"Showing {file.RealPath} in explorer failed", ex);
+                notificationService.Notify(new Notification("Path not found", $"{file.RealPath} could not be found", Severity.Warning));
             }
         }
 

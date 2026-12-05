@@ -1,3 +1,4 @@
+using COMPASS.Infra.Application;
 using COMPASS.Infra.Avalonia.Files;
 using COMPASS.Infra.IO;
 using COMPASS.Infra.Logging;
@@ -20,6 +21,31 @@ public class IOService : IOServiceBase
             throw new FileNotFoundException("File not found", filePath);
         }
 
+        if (SandboxEnvironment.IsSandboxed)
+        {
+            // No file manager is installed inside the sandbox, and paths in it can mean nothing on the host.
+            // The portal call is asynchronous; the interface stays synchronous because callers never wait on it.
+            _ = ShowWithPortalAsync(filePath);
+            return;
+        }
+
+        ShowWithInstalledFileManager(filePath);
+    }
+
+    private async Task ShowWithPortalAsync(string filePath)
+    {
+        try
+        {
+            await OpenUriPortal.OpenDirectoryAsync(filePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn($"Could not show {filePath} in the file manager", ex);
+        }
+    }
+
+    private void ShowWithInstalledFileManager(string filePath)
+    {
         string? directory = Path.GetDirectoryName(filePath);
 
         // Try common Linux file managers in order of preference

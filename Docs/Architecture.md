@@ -251,6 +251,8 @@ Outside a sandbox both are equal. `SourceSet.HasOfflineSource()` is annotated wi
 
 During import, paths become `FileSnapshot`s once, at the entry point that decides which files to import: the file picker (`ImportViewModel`), drag and drop (`CodexCollectionOperations.ImportStorageItemsAsync`) and the folder scan (`ImportFilesViewModel`). From there `ImportFolderViewModel` and `CodexCollectionOperations.ImportFilesAsync` only pass the snapshots along, so each file is resolved exactly once. Folder scanning itself stays string-based, as it lives in Infra. Picked folders (`Folder.FullPath`) are access paths, so the folder dialog filters subfolders on `AccessPath`; de-duplication and banishment use `RealPath`.
 
+"Show in file manager" (`IIOService.ShowInExplorer`) is given the `AccessPath`. Inside a sandbox the Linux `IOService` cannot start a file manager, so it hands the path to the host through the `org.freedesktop.portal.OpenURI.OpenDirectory` portal (`COMPASS.Linux/Services/OpenUriPortal.cs`). The portal takes a file descriptor rather than a path, which is why it works for document portal paths and for the app's own data folder under `~/.var/app/<id>`. Outside a sandbox the existing search for an installed file manager is used.
+
 The `StorageStrategy` enum (`Features/Persistence/StorageStrategies.cs`) (`Xml` or `Memory`) determines which `ICodexCollectionRepository` implementation is used when constructing a `CodexCollectionVM`.
 
 ## 12. Preferences & Settings

@@ -11,6 +11,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
     <PackageReference Include="HotAvalonia" Version="3.1.5" PrivateAssets="All" />
+    <!-- Used directly for the XDG portals; pinned so an Avalonia update cannot change it underneath us -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="4.158.0" />
     <!-- Both are referenced unconditionally to keep the lock file identical for every RID;
          each only ships runtimes/<rid>/native, so publish picks the one matching the target RID. -->
