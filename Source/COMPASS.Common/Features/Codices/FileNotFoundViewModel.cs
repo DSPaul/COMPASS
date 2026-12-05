@@ -64,16 +64,16 @@ namespace COMPASS.Common.Features.Codices
                     .Where(c => c.Sources.HasOfflineSource() && !File.Exists(c.Sources.File.AccessPath))
                     .ToList();
 
-                //only do this if the codex we just fixed was using the real path aka we have direct access to the file system
-                if (oldPath != null && Codex.Sources.File.AccessPath == Codex.Sources.File.RealPath)
+                //Work with real paths: a proxy access path says nothing about where the other files are
+                if (oldPath != null)
                 {
-                    var (toReplace, replacement) = PathUtils.GetDifferingRoot(oldPath, newPath);
+                    var (toReplace, replacement) = PathUtils.GetDifferingRoot(oldPath, Codex.Sources.File.RealPath);
 
                     foreach (var c in codicesWithBrokenPaths)
                     {
-                        if (c.Sources.File is { } brokenFile && PathUtils.IsPathInsideDirectory(brokenFile.AccessPath, toReplace))
+                        if (c.Sources.File is { } brokenFile && PathUtils.IsPathInsideDirectory(brokenFile.RealPath, toReplace))
                         {
-                            string possiblePath = Path.Combine(replacement, brokenFile.AccessPath[toReplace.Length..]);
+                            string possiblePath = Path.Combine(replacement, brokenFile.RealPath[toReplace.Length..]);
                             if (File.Exists(possiblePath))
                             {
                                 c.Sources.File = new FileSnapshot(possiblePath);
