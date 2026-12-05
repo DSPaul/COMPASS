@@ -1,6 +1,5 @@
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Avalonia.Threading;
 using COMPASS.Common.Domain;
 using COMPASS.Infra.IO;
 
@@ -31,20 +30,6 @@ namespace COMPASS.Common.Features.Covers
             else
             {
                 return GenericNoThumbnailPlaceholder;
-            }
-        }
-        
-        public static bool IsSharedAsset(Bitmap bitmap) => 
-            bitmap == GenericNoThumbnailPlaceholder || 
-            bitmap == WebNoThumbnailPlaceholder || 
-            bitmap == DocumentNoThumbnailPlaceholder;
-
-        public static void DisposeAsset(Bitmap? bitmap)
-        {
-            if (bitmap != null && !IsSharedAsset(bitmap))
-            {
-                //Dispose after UI render is done in case the bitmap is still referenced by the UI somewhere
-                Dispatcher.UIThread.Post(bitmap.Dispose, DispatcherPriority.Loaded);
             }
         }
     }

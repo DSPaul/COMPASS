@@ -22,14 +22,15 @@ public class SourceMetadataViewModel : IDisposable
     public string Version => _sourceMetadata.Version;
     
     public IList<Tag> Tags => _sourceMetadata.Tags;
-    public Bitmap? Cover { get; }
+    public Bitmap? Cover { get; private set; }
 
     //Make this a method rather than a property to avoid binding to it
     public SourceMetadata GetSourceMetadata() =>  _sourceMetadata;
     
     public void Dispose()
     {
-        Cover?.Dispose();
+        // The dialog's Image may still hold this bitmap during teardown.
+        Cover = null;
     }
 
     public void DeepDispose()

@@ -41,7 +41,6 @@ namespace COMPASS.Common.Features.Codices
             var publisherList = TabVM.FiltersVM.PublisherList;
             PublisherOptions = ["", ..publisherList];
 
-            WorkingCopy.LoadCover();
             AuthorList = TabVM.FiltersVM.AuthorList.ToList();
             
             //Apply right checkboxes in AllTags
@@ -243,7 +242,6 @@ namespace COMPASS.Common.Features.Codices
             {
                 using var file = files.Single();
                 await _coverService.ApplyCover(WorkingCopy.GetModel(), file.Path.LocalPath, CancellationToken.None);
-                WorkingCopy.LoadCover();
             }
         }
 
@@ -273,7 +271,6 @@ namespace COMPASS.Common.Features.Codices
             {
                 string path = files[0].Path.LocalPath;
                 await _coverService.ApplyCover(WorkingCopy.GetModel(), path, CancellationToken.None);
-                WorkingCopy.LoadCover();
             }
         }
         #endregion

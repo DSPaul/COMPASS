@@ -22,7 +22,9 @@ public class CodexViewModel : ModelViewModelBase<Codex>
     private readonly ICoverService _coverService;
     private readonly CodexOperations _codexOperations;
     private readonly CodexCollectionVM _codexCollectionVM;
-    
+
+    private bool _isDisposed;
+
     #region Constructors
 
     public CodexViewModel(ILogger logger, ICoverService coverService, CodexOperations codexOperations, Codex codex, CodexCollectionVM codexCollectionVM) : base(codex)
@@ -65,17 +67,23 @@ public class CodexViewModel : ModelViewModelBase<Codex>
     private Bitmap? _thumbnail;
     public Task<Bitmap?> Thumbnail => _thumbnail == null ? LoadOrCreateThumbnail() : Task.FromResult<Bitmap?>(_thumbnail);
 
-    private Bitmap? _cover;
+    // Bound controls hold the displayed bitmap strongly. Keep only a weak cache so visiting
+    // an item doesn't retain its full-size cover for the lifetime of the collection.
+    private WeakReference<Bitmap>? _cachedCover;
     public Bitmap? Cover
     {
-        get => _cover; 
-        set => SetProperty(ref _cover, value);
+        get
+        {
+            if (_isDisposed) return null;
+            if (_cachedCover?.TryGetTarget(out Bitmap? cover) == true) return cover;
+            return LoadCover();
+        }
     }
 
     #endregion
 
     #region Codex related Metadata
-    
+
     public string Title
     {
         get => _model.Title;
@@ -206,25 +214,25 @@ public class CodexViewModel : ModelViewModelBase<Codex>
             AddError(nameof(PageCount), "Pagecount must be a positive number.");
         }
     }
-    
+
     #endregion
-    
+
     #region Methods
 
-    public bool LoadCover()
+    private Bitmap? LoadCover()
     {
         try
         {
-            Cover = File.Exists(_model.CoverArtPath) ? 
-                new(_model.CoverArtPath) : 
-                AssetsService.GetPlaceholder(_model);
-
-            return true;
+            Bitmap cover = File.Exists(_model.CoverArtPath)
+                ? new Bitmap(_model.CoverArtPath)
+                : AssetsService.GetPlaceholder(_model);
+            _cachedCover = new(cover);
+            return cover;
         }
         catch (Exception ex)
         {
-            _logger.Error("Failed to load thumbnail", ex);
-            return false;
+            _logger.Error("Failed to load cover", ex);
+            return null;
         }
     }
 
@@ -283,27 +291,19 @@ public class CodexViewModel : ModelViewModelBase<Codex>
     
     private void CodexOnCoverChanged(object? sender, EventArgs e)
     {
-        //Reset the lazy load
+        _cachedCover = null;
         _thumbnail = null;
+        OnPropertyChanged(nameof(Cover));
         OnPropertyChanged(nameof(Thumbnail));
-
-        //only reload cover is it was already loaded
-        if (_cover != null)
-        {
-            var prevCover = _cover;
-            if (LoadCover())
-            {
-                AssetsService.DisposeAsset(prevCover);
-            }
-        }
     }
     
     public override void Dispose()
     {
-        AssetsService.DisposeAsset(_thumbnail);
-        AssetsService.DisposeAsset(_cover);
+        // A binding can outlive this view model. Avalonia releases the native bitmap when
+        // its last reference goes away; explicitly disposing it here would invalidate the binding.
+        _isDisposed = true;
         _thumbnail = null;
-        _cover = null;
+        _cachedCover = null;
 
         _model.Authors.CollectionChanged -= OnCollectionChanged;
         _model.Tags.CollectionChanged -= OnCollectionChanged;
