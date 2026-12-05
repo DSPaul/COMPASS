@@ -55,7 +55,7 @@ namespace COMPASS.Common.Domain
             {
                 if (HasOfflineSource())
                 {
-                    return System.IO.Path.GetExtension(File.AccessPath);
+                    return File.Extension;
                 }
 
                 else if (HasOnlineSource())

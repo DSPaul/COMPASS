@@ -3,10 +3,12 @@ using COMPASS.Common.Features.Codices;
 using COMPASS.Common.Features.ISBN;
 using COMPASS.Infra.Avalonia.Files;
 using COMPASS.Infra.Avalonia.Modal;
+using COMPASS.Infra.Collections;
 using COMPASS.Infra.DependencyInjection;
 using COMPASS.Infra.Avalonia.Validation;
 using COMPASS.Common.Domain;
 using COMPASS.Common.Features.Tabs;
+using Avalonia.Platform.Storage;
 namespace COMPASS.Common.Features.ImportExport
 {
     public class ImportViewModel : ValidatableViewModelBase
@@ -47,12 +49,12 @@ namespace COMPASS.Common.Features.ImportExport
         public async Task Import(ImportSource source) => await Import(source, _targetcollectionId).ConfigureAwait(false);
         private async Task Import(ImportSource source, string targetCollectionId)
         {
-            List<string> pathsToImport;
+            List<FileSnapshot> filesToImport;
             switch (source)
             {
                 case ImportSource.File:
-                    pathsToImport = await ChooseFiles();
-                    IList<Codex> importedCodices = await _codexCollectionOperations.ImportFilesAsync(pathsToImport, targetCollectionId);
+                    filesToImport = await ChooseFiles();
+                    IList<Codex> importedCodices = await _codexCollectionOperations.ImportFilesAsync(filesToImport, targetCollectionId);
                     _activeTabContext.ActiveTab?.SelectCodices(importedCodices);
                     break;
                 case ImportSource.Folder:
@@ -76,7 +78,7 @@ namespace COMPASS.Common.Features.ImportExport
             }
         }
 
-        private async Task<List<string>> ChooseFiles()
+        private async Task<List<FileSnapshot>> ChooseFiles()
         {
             var files = await _filesService.OpenFilesAsync(new()
             {
@@ -85,14 +87,18 @@ namespace COMPASS.Common.Features.ImportExport
 
             if (!files.Any()) return [];
 
-            var paths = files.Select(f => f.Path.LocalPath).ToList();
+            List<FileSnapshot> fileSnapshots = files
+                .Select(file => file.TryGetLocalPath())
+                .RemoveNulls()
+                .Select(localPath => new FileSnapshot(localPath))
+                .ToList();
 
             foreach (var file in files)
             {
                 file.Dispose();
             }
 
-            return paths;
+            return fileSnapshots;
         }
 
         private async Task ImportManual()

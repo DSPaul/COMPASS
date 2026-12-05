@@ -249,6 +249,8 @@ Inside a Flatpak, files the user picks through a portal are exposed under a prox
 
 Outside a sandbox both are equal. `SourceSet.HasOfflineSource()` is annotated with `[MemberNotNullWhen(true, nameof(File))]`, so after checking it `File` can be used without null checks.
 
+During import, paths become `FileSnapshot`s once, at the entry point that decides which files to import: the file picker (`ImportViewModel`), drag and drop (`CodexCollectionOperations.ImportStorageItemsAsync`) and the folder scan (`ImportFilesViewModel`). From there `ImportFolderViewModel` and `CodexCollectionOperations.ImportFilesAsync` only pass the snapshots along, so each file is resolved exactly once. Folder scanning itself stays string-based, as it lives in Infra. Picked folders (`Folder.FullPath`) are access paths, so the folder dialog filters subfolders on `AccessPath`; de-duplication and banishment use `RealPath`.
+
 The `StorageStrategy` enum (`Features/Persistence/StorageStrategies.cs`) (`Xml` or `Memory`) determines which `ICodexCollectionRepository` implementation is used when constructing a `CodexCollectionVM`.
 
 ## 12. Preferences & Settings

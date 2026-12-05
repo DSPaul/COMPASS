@@ -20,7 +20,7 @@ namespace COMPASS.Common.Features.ImportExport
         private readonly FolderFactory _folderFactory;
         private readonly bool _isAutoImport;
         private readonly CollectionInfo _collectionInfo;
-        private readonly List<string> _allFiles;
+        private readonly List<FileSnapshot> _allFiles;
 
         public bool Finished { get; private set; }
 
@@ -30,7 +30,7 @@ namespace COMPASS.Common.Features.ImportExport
             bool isAutoImport,
             CollectionInfo collectionInfo,
             IList<Folder> folders,
-            IList<string> allFiles)
+            IList<FileSnapshot> allFiles)
         {
             _logger = logger;
             _folderFactory = folderFactory;
@@ -75,7 +75,7 @@ namespace COMPASS.Common.Features.ImportExport
 
         private void InitFileTypeInfos()
         {
-            List<IGrouping<string, string>> filesByExtension = _allFiles.GroupBy<string, string>(Path.GetExtension).ToList();
+            List<IGrouping<string, FileSnapshot>> filesByExtension = _allFiles.GroupBy(file => file.Extension).ToList();
 
             foreach (var extensionGroup in filesByExtension)
             {
@@ -313,15 +313,17 @@ namespace COMPASS.Common.Features.ImportExport
         /// <summary>
         /// Filters the full file list using the current dialog choices.
         /// </summary>
-        public IList<string> GetFilteredFiles() => GetFilteredFiles(_allFiles);
+        public IList<FileSnapshot> GetFilteredFiles() => GetFilteredFiles(_allFiles);
 
         /// <summary>
         /// Filters a file list using the current dialog choices.
         /// File type exclusion only happens while file type exclusion is enabled.
+        /// Folders are compared on access paths, because the folders were picked
+        /// through the same portal as the files found in them.
         /// </summary>
-        public IList<string> GetFilteredFiles(IList<string> filesToFilter)
+        public IList<FileSnapshot> GetFilteredFiles(IList<FileSnapshot> filesToFilter)
         {
-            IList<string> filteredFiles = [.. filesToFilter];
+            IList<FileSnapshot> filteredFiles = [.. filesToFilter];
             if (IncludeSubfolders)
             {
                 filteredFiles = FilterFilesBySubFolders(filteredFiles);
@@ -338,17 +340,17 @@ namespace COMPASS.Common.Features.ImportExport
             return filteredFiles;
         }
 
-        private List<string> FilterFilesBySubFolders(IList<string> files)
+        private List<FileSnapshot> FilterFilesBySubFolders(IList<FileSnapshot> files)
         {
             //filter files so that it only contains those from checked subfolders
             //because there may also be loose files in the list
             //we need to remove those in unchecked folders, rather than include those in checked folders
             IList<Folder> excludedFolders = SelectSubfoldersVM?.UncheckedOptions ?? [];
-            List<string> excludedBySubfolder = files.Where(path => excludedFolders.Any(folder => PathUtils.IsPathInsideDirectory(path, folder.FullPath))).ToList();
+            List<FileSnapshot> excludedBySubfolder = files.Where(file => excludedFolders.Any(folder => PathUtils.IsPathInsideDirectory(file.AccessPath, folder.FullPath))).ToList();
             return files.Except(excludedBySubfolder).ToList();
         }
 
-        private IList<string> FilterTopLevelFilesOnly(IList<string> files)
+        private IList<FileSnapshot> FilterTopLevelFilesOnly(IList<FileSnapshot> files)
         {
             if(SelectSubfoldersVM == null)
             {
@@ -356,12 +358,12 @@ namespace COMPASS.Common.Features.ImportExport
             }
 
             //Only keep top level files (aka not in subfolder)
-            return files.Where(f => 
-                SelectSubfoldersVM.OptionsRoot.All(d => !PathUtils.IsPathInsideDirectory(f,d.Item.FullPath)) || //Either not in any of the folders => loose file (possible when drag and dropping a mix of foldes and files)
-                SelectSubfoldersVM.OptionsRoot.Any(d => PathUtils.PathsEqual(d.Item.FullPath, Path.GetDirectoryName(f)))).ToList(); //
+            return files.Where(file => 
+                SelectSubfoldersVM.OptionsRoot.All(d => !PathUtils.IsPathInsideDirectory(file.AccessPath, d.Item.FullPath)) || //Either not in any of the folders => loose file (possible when drag and dropping a mix of foldes and files)
+                SelectSubfoldersVM.OptionsRoot.Any(d => PathUtils.PathsEqual(d.Item.FullPath, Path.GetDirectoryName(file.AccessPath)))).ToList(); //
         }
 
-        private List<string> FilterFilesByExtension(IList<string> files)
+        private List<FileSnapshot> FilterFilesByExtension(IList<FileSnapshot> files)
         {
             Dictionary<string, bool> effectivePreferences = new(_collectionInfo.FiletypePreferences);
             foreach (FileTypeInfo fileTypeInfo in KnownFileTypes.Concat(UnknownFileTypes))
@@ -369,7 +371,7 @@ namespace COMPASS.Common.Features.ImportExport
                 effectivePreferences[fileTypeInfo.FileExtension] = fileTypeInfo.ShouldImport;
             }
 
-            return files.Where(path => !effectivePreferences.TryGetValue(Path.GetExtension(path), out bool shouldImport) || shouldImport).ToList();
+            return files.Where(file => !effectivePreferences.TryGetValue(file.Extension, out bool shouldImport) || shouldImport).ToList();
         }
 
         private void Confirm()
@@ -494,7 +496,7 @@ namespace COMPASS.Common.Features.ImportExport
             bool isAutoImport,
             CollectionInfo collectionInfo,
             IList<Folder> folders,
-            IList<string> allFiles)
+            IList<FileSnapshot> allFiles)
         {
             return new ImportFolderViewModel(logger, folderFactory, isAutoImport, collectionInfo, folders, allFiles);
         }

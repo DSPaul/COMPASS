@@ -30,5 +30,7 @@ namespace COMPASS.Common.Domain
         public string RealPath { get; set => SetProperty(ref field, value); } = "";
 
         public string Name => Path.GetFileName(RealPath);
+
+        public string Extension => Path.GetExtension(RealPath);
     }
 }

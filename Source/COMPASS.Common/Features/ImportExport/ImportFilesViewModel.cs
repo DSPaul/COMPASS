@@ -24,7 +24,6 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
 
     private readonly ILogger _logger;
     private readonly IIOService _ioService;
-    private readonly IPathResolver _pathResolver;
     private readonly INotificationService _notificationService;
     private readonly ImportFolderViewModelFactory _importFolderDialogFactory;
     private readonly FolderFactory _folderFactory;
@@ -50,12 +49,10 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         CollectionManager collectionManager,
         IActiveTabContext activeTabContext,
         ProgressTrackingManager progressTrackingManager,
-        IPathResolver pathResolver,
         string targetCollectionId, bool autoImport)
     {
         _logger = logger;
         _ioService = ioService;
-        _pathResolver = pathResolver;
         _notificationService = notificationService;
         _importFolderDialogFactory = importFolderDialogFactory;
         _folderFactory = folderFactory;
@@ -94,7 +91,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
     /// <summary>
     /// Loose files to import
     /// </summary>
-    public List<string> Files { get; set; } = [];
+    public List<FileSnapshot> Files { get; set; } = [];
         
     /// <summary>
     /// Folders that have already been imported once before, for auto import
@@ -112,7 +109,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
             if (!success) return;
         }
 
-        IList<string> toImport;
+        IList<FileSnapshot> toImport;
 
         try
         {
@@ -129,7 +126,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
             ImportFolderViewModel? folderImportDialogVm = await LetUserRefineImport(toImport);
             if (folderImportDialogVm is null) return;
 
-            IList<string> filteredFiles = folderImportDialogVm.GetFilteredFiles(toImport);
+            IList<FileSnapshot> filteredFiles = folderImportDialogVm.GetFilteredFiles(toImport);
             IList<Codex> importedCodices = await _codexCollectionOperations.ImportFilesAsync(filteredFiles, _targetCollectionHandle.CollectionVM.Identifier);
 
             //EditCodices opens the single edit window for 1 codex and bulk edit for several
@@ -162,18 +159,18 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
     }
     
     /// <summary>
-    /// Get a list of all the file paths that are not banned
-    /// because of banishment or due to file extension preference
-    /// That are either in FileName or in a folder in RecursiveDirectories
+    /// Get all the files that are not banned because of banishment,
+    /// that are either in <see cref="Files"/> or in one of the given folders.
+    /// Scanned paths become <see cref="FileSnapshot"/>s here, so each one is resolved exactly once.
     /// </summary>
     /// <remarks>
     /// Walking a full drive can take minutes, so the scan runs on a background thread
     /// behind a progress tracker that shows the current folder and can be cancelled.
     /// </remarks>
-    private async Task<IList<string>> GetPathsToImport()
+    private async Task<IList<FileSnapshot>> GetPathsToImport()
     {
         ProgressTracker scanTracker = new(Quantities.Items("Folders"));
-        IList<string> toImport = [];
+        IList<FileSnapshot> toImport = [];
 
         await _progressTrackingManager.RunAsync(scanTracker, "Scanning for files...",
             async (tracker, cancellationToken) =>
@@ -184,7 +181,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         return toImport;
     }
 
-    private IList<string> FindFilesToImport(ProgressTracker tracker, CancellationToken cancellationToken)
+    private IList<FileSnapshot> FindFilesToImport(ProgressTracker tracker, CancellationToken cancellationToken)
     {
         Stopwatch reportThrottle = Stopwatch.StartNew();
 
@@ -214,7 +211,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         }
 
         //2. Build a list with all the files to import
-        List<string> toImport = [..Files];
+        List<FileSnapshot> toImport = [..Files];
         List<string> directoriesToSearch = 
             discoveredDirectories
             .Concat(NonRecursiveDirectories)
@@ -226,7 +223,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
             cancellationToken.ThrowIfCancellationRequested();
 
             string currentFolder = directoriesToSearch[directoryIndex];
-            toImport.AddRange(_ioService.TryGetFilesInFolder(currentFolder));
+            toImport.AddRange(_ioService.TryGetFilesInFolder(currentFolder).Select(path => new FileSnapshot(path)));
 
             bool isLastFolder = directoryIndex == directoriesToSearch.Count - 1;
 
@@ -241,8 +238,8 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
 
         //3. Filter out doubles and banished paths
         tracker.Report(ProgressReports.Status($"Checking {toImport.Count:N0} files..."));
-        return toImport.DistinctBy(_pathResolver.GetRealPath)
-            .Where(path => !PathUtils.MatchesAnyGlob(_pathResolver.GetRealPath(path), _TargetCollection.Info.BanishedPaths)).ToList();
+        return toImport.DistinctBy(file => file.RealPath)
+            .Where(file => !PathUtils.MatchesAnyGlob(file.RealPath, _TargetCollection.Info.BanishedPaths)).ToList();
     }
 
     /// <summary>
@@ -250,7 +247,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
     /// Returns null when the user cancels the dialog.
     /// </summary>
     /// <returns></returns>
-    private async Task<ImportFolderViewModel?> LetUserRefineImport(IList<string> allFilesToImport)
+    private async Task<ImportFolderViewModel?> LetUserRefineImport(IList<FileSnapshot> allFilesToImport)
     {
         IList<Folder> folders = RecursiveDirectories.Select(_folderFactory.Create)
                                                     .Concat(ExistingFolders)
@@ -284,8 +281,7 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
         CodexOperations codexOperations,
         Lazy<CollectionManager> collectionManager,
         IActiveTabContext activeTabContext,
-        ProgressTrackingManager progressTrackingManager,
-        IPathResolver pathResolver)
+        ProgressTrackingManager progressTrackingManager)
     {
         public ImportFilesViewModel Create(bool autoImport)
         {
@@ -303,6 +299,6 @@ public class ImportFilesViewModel : ValidatableViewModelBase, IDisposable
                 logger, ioService, notificationService, 
                 importFolderDialogFactory, folderFactory,
                 codexCollectionOperations, codexOperations, collectionManager.Value, activeTabContext,
-                progressTrackingManager, pathResolver, targetCollectionId, autoImport);
+                progressTrackingManager, targetCollectionId, autoImport);
         }
     }

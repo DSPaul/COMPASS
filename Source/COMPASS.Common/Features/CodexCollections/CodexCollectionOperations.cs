@@ -131,7 +131,7 @@ public class CodexCollectionOperations(
         return codex;
     }
 
-    public async Task<IList<Codex>> ImportFilesAsync(IList<string> paths, string targetCollectionId)
+    public async Task<IList<Codex>> ImportFilesAsync(IList<FileSnapshot> files, string targetCollectionId)
     {
         using CollectionHandle targetCollectionHandle = collectionManager.Value.LoadCollection(targetCollectionId)
                                                         ?? throw new LoadException(targetCollectionId);
@@ -144,14 +144,13 @@ public class CodexCollectionOperations(
             .RemoveNulls() //redundant with Where clause above, but makes compiler happy
             .ToHashSet();
 
-        var sourceSets = paths
-            .Select(p => new FileSnapshot(p))
-            .DistinctBy(f => f.RealPath)
-            .Where(f => !existingPaths.Contains(f.RealPath))
-            .Where(f => !PathUtils.MatchesAnyGlob(f.RealPath, targetCollection.Info.BanishedPaths))
-            .Select(f => new SourceSet()
+        var sourceSets = files
+            .DistinctBy(file => file.RealPath)
+            .Where(file => !existingPaths.Contains(file.RealPath))
+            .Where(file => !PathUtils.MatchesAnyGlob(file.RealPath, targetCollection.Info.BanishedPaths))
+            .Select(file => new SourceSet()
             {
-                File = f,
+                File = file,
             })
             .ToList();
 
@@ -167,7 +166,7 @@ public class CodexCollectionOperations(
         PathClassification classifiedPaths = await importExportService.GetImportablePathsAsync(storageItems, targetCollection);
 
         var folders = classifiedPaths.Folders;
-        var files = classifiedPaths.Files;
+        List<FileSnapshot> files = classifiedPaths.Files.Select(path => new FileSnapshot(path)).ToList();
 
         if (folders.Count != 0)
         {
@@ -182,9 +181,9 @@ public class CodexCollectionOperations(
             {
                 case 0:
                     return;
-                case 1 when files.First().EndsWith(Constants.SatchelExtension):
+                case 1 when files[0].Name.EndsWith(Constants.SatchelExtension):
                     if(activeTabContext.ActiveTab != null)
-                        await activeTabContext.ActiveTab.ImportSatchelAsync(files.Single());
+                        await activeTabContext.ActiveTab.ImportSatchelAsync(files[0].AccessPath);
                     break;
                 default:
                     IList<Codex> importedCodices = await ImportFilesAsync(files, targetCollectionId);

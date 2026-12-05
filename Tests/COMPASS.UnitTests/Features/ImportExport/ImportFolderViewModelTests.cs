@@ -11,12 +11,12 @@ public class ImportFolderViewModelTests
     private MockLogger _logger = null!;
     private FolderFactory _folderFactory = null!;
 
-    private string _rootPdf = null!;
-    private string _rootTxt = null!;
-    private string _subAPdf1 = null!;
-    private string _subAPdf2 = null!;
-    private string _subBEpub = null!;
-    private List<string> _allFiles = null!;
+    private FileSnapshot _rootPdf = null!;
+    private FileSnapshot _rootTxt = null!;
+    private FileSnapshot _subAPdf1 = null!;
+    private FileSnapshot _subAPdf2 = null!;
+    private FileSnapshot _subBEpub = null!;
+    private List<FileSnapshot> _allFiles = null!;
 
     [SetUp]
     public void SetUp()
@@ -72,9 +72,35 @@ public class ImportFolderViewModelTests
 
         dialogVm.IncludeSubfolders = false;
 
-        List<string> filteredFiles = dialogVm.GetFilteredFiles(_allFiles).ToList();
+        List<FileSnapshot> filteredFiles = dialogVm.GetFilteredFiles(_allFiles).ToList();
 
         Assert.That(filteredFiles, Is.EquivalentTo(new[] { _rootPdf, _rootTxt }));
+    }
+
+    [Test]
+    public void GetFilteredFiles_PortalFileInSubfolder_FiltersOnAccessPath()
+    {
+        //In a sandbox the real path can be anywhere; the picked folders are access paths too,
+        //so subfolder filtering must look at the access path
+        var portalFile = new FileSnapshot { AccessPath = _subAPdf1.AccessPath, RealPath = "/home/reader/Elsewhere/a1.pdf" };
+        var dialogVm = CreateDialogVm(isAutoImport: false, new CollectionInfo(), [_rootPdf, portalFile]);
+        dialogVm.IncludeSubfolders = false;
+
+        IList<FileSnapshot> filteredFiles = dialogVm.GetFilteredFiles();
+
+        Assert.That(filteredFiles, Is.EqualTo(new[] { _rootPdf }));
+    }
+
+    [Test]
+    public void GetFilteredFiles_PortalFiles_ReturnsSameSnapshotInstances()
+    {
+        var portalFile = new FileSnapshot { AccessPath = _rootPdf.AccessPath, RealPath = "/home/reader/Books/root.pdf" };
+        var dialogVm = CreateDialogVm(isAutoImport: false, new CollectionInfo(), [portalFile]);
+
+        IList<FileSnapshot> filteredFiles = dialogVm.GetFilteredFiles();
+
+        Assert.That(filteredFiles.Single(), Is.SameAs(portalFile));
+        Assert.That(filteredFiles.Single().RealPath, Is.EqualTo("/home/reader/Books/root.pdf"));
     }
 
     [Test]
@@ -129,7 +155,7 @@ public class ImportFolderViewModelTests
         var dialogVm = CreateDialogVm(isAutoImport: false, collectionInfo);
         dialogVm.ExcludeFileTypes = false;
 
-        List<string> filteredFiles = dialogVm.GetFilteredFiles(_allFiles).ToList();
+        List<FileSnapshot> filteredFiles = dialogVm.GetFilteredFiles(_allFiles).ToList();
 
         Assert.That(filteredFiles, Is.EquivalentTo(_allFiles));
     }
@@ -228,18 +254,18 @@ public class ImportFolderViewModelTests
         Assert.That(fileCountChanges, Is.EqualTo(1));
     }
 
-    private ImportFolderViewModel CreateDialogVm(bool isAutoImport, CollectionInfo collectionInfo)
+    private ImportFolderViewModel CreateDialogVm(bool isAutoImport, CollectionInfo collectionInfo, List<FileSnapshot>? files = null)
     {
         List<Folder> folders = [_folderFactory.Create(_tempRoot)];
 
-        return new ImportFolderViewModel(_logger, _folderFactory, isAutoImport, collectionInfo, folders, _allFiles);
+        return new ImportFolderViewModel(_logger, _folderFactory, isAutoImport, collectionInfo, folders, files ?? _allFiles);
     }
 
-    private static string CreateEmptyFile(string directory, string fileName)
+    private static FileSnapshot CreateEmptyFile(string directory, string fileName)
     {
         string filePath = Path.Combine(directory, fileName);
         File.WriteAllBytes(filePath, []);
 
-        return filePath;
+        return new FileSnapshot(filePath);
     }
 }
